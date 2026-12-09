@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>應手建圍｜AI 工作室(開發中)</title>
+  <title>應手建圍｜AI 虛擬工作室</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
       --bg-warm: #f5efe6;
       --wood-dark: #4a3525;
       --wood-mid: #7c583a;
-      --panel-bg: rgba(252, 248, 242, 0.92);
+      --panel-bg: rgba(252, 248, 242, 0.94);
       --border-warm: #dfd3c3;
       --text-main: #2d2218;
       --text-muted: #6e5d4f;
@@ -21,35 +21,65 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', sans-serif; }
     body { overflow: hidden; background-color: var(--bg-warm); color: var(--text-main); }
     #canvas-container { width: 100vw; height: 100vh; display: block; }
-    .top-bar { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
+
+    .top-bar { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; gap: 10px; }
     .studio-badge { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 12px 18px; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.08); pointer-events: auto; }
-    .studio-badge h1 { font-size: 1.1rem; font-weight: 700; color: var(--wood-dark); display: flex; align-items: center; gap: 8px; }
+    .studio-badge h1 { font-size: 1.08rem; font-weight: 700; color: var(--wood-dark); display: flex; align-items: center; gap: 8px; }
     .live-dot { width: 9px; height: 9px; background-color: #2e9e5b; border-radius: 50%; box-shadow: 0 0 8px #2e9e5b; animation: pulse 2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
-    .studio-badge p { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
-    .controls-group { display: flex; gap: 8px; pointer-events: auto; }
-    .btn-warm { background: var(--panel-bg); border: 1px solid var(--border-warm); color: var(--wood-dark); padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06); }
+    .studio-badge p { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+    .controls-group { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-warm { background: var(--panel-bg); border: 1px solid var(--border-warm); color: var(--wood-dark); padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06); }
     .btn-warm:hover { background: var(--wood-dark); color: #fff; }
+    .btn-warm.admin-active { background: #2e9e5b; color: #fff; border-color: #2e9e5b; }
+
     .bot-label { position: absolute; transform: translate(-50%, -100%); background: rgba(45, 34, 24, 0.88); color: #fcf8f2; padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; white-space: nowrap; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease, background 0.15s ease; user-select: none; }
     .bot-label:hover { background: var(--accent-amber); transform: translate(-50%, -108%) scale(1.05); }
     .bot-label .status-pill { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+
     .roster-dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 8px 12px; display: flex; gap: 6px; max-width: 94vw; overflow-x: auto; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.1); z-index: 10; }
     .dock-item { border: 1px solid transparent; background: transparent; padding: 6px 11px; border-radius: 9px; font-size: 0.8rem; color: var(--text-main); cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
     .dock-item:hover, .dock-item.active { background: #eadfce; border-color: var(--wood-mid); font-weight: 700; }
-    .drawer { position: fixed; top: 84px; right: 16px; bottom: 76px; width: 340px; max-width: calc(100vw - 32px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-warm); border-radius: 16px; padding: 20px; box-shadow: -8px 12px 32px rgba(74, 53, 37, 0.12); transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 20; display: flex; flex-direction: column; overflow-y: auto; }
+
+    .drawer { position: fixed; top: 84px; right: 16px; bottom: 76px; width: 380px; max-width: calc(100vw - 32px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-warm); border-radius: 16px; padding: 20px; box-shadow: -8px 12px 32px rgba(74, 53, 37, 0.14); transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 20; display: flex; flex-direction: column; overflow-y: auto; }
     .drawer.open { transform: translateX(0); }
-    .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-warm); padding-bottom: 12px; margin-bottom: 14px; }
+    .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-warm); padding-bottom: 12px; margin-bottom: 12px; }
     .drawer-title h2 { font-size: 1.15rem; color: var(--wood-dark); }
     .drawer-title span { font-size: 0.8rem; color: var(--text-muted); }
-    .close-btn { background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; line-height: 1; }
-    .status-box { background: #efe6d8; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; }
-    .status-box strong { display: block; margin-bottom: 4px; color: var(--wood-dark); }
-    .log-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; flex: 1; }
-    .log-list li { background: #fff; border: 1px solid var(--border-warm); border-radius: 8px; padding: 9px 11px; line-height: 1.45; }
-    .action-area { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-warm); display: flex; flex-direction: column; gap: 8px; }
-    .action-area input, .action-area textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-warm); border-radius: 8px; font-size: 0.84rem; background: #fff; }
-    .btn-primary { background: var(--wood-dark); color: #fff; border: none; padding: 9px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+    .close-btn { background: none; border: none; font-size: 1.4rem; color: var(--text-muted); cursor: pointer; line-height: 1; }
+
+    .status-box { background: #efe6d8; border-radius: 10px; padding: 11px 12px; margin-bottom: 12px; font-size: 0.84rem; line-height: 1.45; }
+    .status-box strong { display: block; margin-bottom: 3px; color: var(--wood-dark); }
+
+    /* 分頁切換（適合公關公告/留言板、主理人網站/聯絡） */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .sub-tab { flex: 1; padding: 7px; border: 1px solid var(--border-warm); background: #fff; border-radius: 8px; font-size: 0.8rem; cursor: pointer; color: var(--text-muted); font-weight: 500; }
+    .sub-tab.active { background: var(--wood-dark); color: #fff; border-color: var(--wood-dark); }
+
+    .record-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 0.84rem; flex: 1; overflow-y: auto; padding-right: 2px; }
+    .record-card { background: #fff; border: 1px solid var(--border-warm); border-radius: 10px; padding: 11px 12px; line-height: 1.5; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .record-card-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 8px; }
+    .record-card-title { font-weight: 700; color: var(--wood-dark); font-size: 0.9rem; }
+    .record-card-time { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+    .record-card-body { color: var(--text-main); white-space: pre-line; }
+    .record-card-img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border-warm); }
+    .record-card-link { display: inline-block; margin-top: 8px; padding: 5px 10px; background: #f5efe6; color: var(--wood-dark); border: 1px solid var(--border-warm); border-radius: 6px; text-decoration: none; font-size: 0.78rem; font-weight: 700; transition: 0.15s; }
+    .record-card-link:hover { background: var(--accent-amber); color: #fff; border-color: var(--accent-amber); }
+
+    .action-area { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-warm); display: flex; flex-direction: column; gap: 7px; }
+    .action-area-label { font-size: 0.78rem; font-weight: 700; color: var(--wood-mid); }
+    .action-area input, .action-area textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-warm); border-radius: 8px; font-size: 0.83rem; background: #fff; }
+    .btn-primary { background: var(--wood-dark); color: #fff; border: none; padding: 9px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: 0.2s; }
     .btn-primary:hover { background: var(--accent-amber); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .admin-hint { font-size: 0.76rem; color: var(--text-muted); text-align: center; padding: 6px; background: #f7f2ea; border-radius: 8px; }
+
+    @media (max-width: 768px) {
+      .top-bar { flex-direction: column; align-items: stretch; }
+      .controls-group { justify-content: flex-start; }
+      .drawer { top: auto; left: 10px; right: 10px; bottom: 72px; width: auto; max-width: none; height: 56vh; transform: translateY(130%); }
+      .drawer.open { transform: translateY(0); }
+    }
   </style>
 
   <script type="importmap">
@@ -66,11 +96,12 @@
   <div class="top-bar">
     <div class="studio-badge">
       <h1><span class="live-dot"></span>應手建圍｜AI 虛擬工作室</h1>
-      <p id="sync-status">模式：展示模擬中（點擊員工查看任務終端）</p>
+      <p id="sync-status">正在載入工作室雲端資料庫...</p>
     </div>
     <div class="controls-group">
       <button class="btn-warm" id="btn-reset-cam">重置視角</button>
-      <button class="btn-warm" id="btn-connect-api">連線真實資料</button>
+      <button class="btn-warm" id="btn-refresh-db">重新整理資料</button>
+      <button class="btn-warm" id="btn-admin-login">管理者登入</button>
     </div>
   </div>
 
@@ -88,10 +119,11 @@
       <button class="close-btn" id="btn-close-drawer">&times;</button>
     </div>
     <div class="status-box">
-      <strong id="drawer-state-title">目前狀態：作業中</strong>
+      <strong id="drawer-state-title">目前狀態</strong>
       <div id="drawer-summary">載入中...</div>
     </div>
-    <ul class="log-list" id="drawer-logs"></ul>
+    <div id="drawer-tabs-container"></div>
+    <ul class="record-list" id="drawer-records"></ul>
     <div class="action-area" id="drawer-action"></div>
   </aside>
 
@@ -101,146 +133,192 @@
     import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
     // ==========================================
-    // 1. 7 位 AI 員工設定檔（未來由 Apps Script 覆寫）
+    // 1. 雲端資料庫連線設定（公開讀取，管理者密碼寫入）
     // ==========================================
-    let GAS_WEB_APP_URL = localStorage.getItem('gas_office_url') || '';
-    let OFFICE_PASSCODE = localStorage.getItem('gas_office_pass') || '';
+    // 請將下方引號內替換為你部署的 Apps Script /exec 網址，讓所有訪客一進來就能讀取資料庫
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw8EVfdLy9VbbOAmDY9AlKKHGFKr-whTo8oCfnNE9mSF_WznJ6Ht1b9Msk1AlYvijq8/exec';
+    let GAS_WEB_APP_URL = localStorage.getItem('gas_office_url') || DEFAULT_GAS_URL;
+    let ADMIN_PASSCODE = localStorage.getItem('gas_office_pass') || '';
 
+    // ==========================================
+    // 2. 7 位 AI 員工設定檔（完整保留 3D 座標與外型配色）
+    // ==========================================
     const staffRoster = [
       {
         id: 'fitness',
-        name: '體能教練 Bot',
-        role: '健身課表與巨量營養追蹤',
+        name: '健身教練 Bot',
+        role: '健身課表與過去教學影片庫',
         color: 0xd97736,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
-        stateText: '監控中｜今日重訓與營養目標',
-        summary: '今日目標：蛋白質 140g、鎂與維生素 C 補充提醒。建議安排背肌與二頭肌訓練（滑輪下拉＋錘式彎舉）。',
-        logs: [
-          '08:30 已記錄早餐：全麥吐司、水煮蛋、無糖豆漿',
-          '12:00 提醒補充水分至 2000ml 以上',
-          '17:30 傍晚重訓時段預留（臥推與硬舉組數追蹤）'
-        ],
+        stateText: '線上執教｜重訓課表與動作教學彙整',
+        summary: '整理週期化肌力訓練課表與過去動作示範影片，點擊下方卡片可直接觀看教學或檢視訓練菜單。',
         pos: [-5.2, 0, -2.6],
         rotY: Math.PI / 2,
-        actionType: 'note',
-        actionPlaceholder: '記錄今日訓練組數或體重...'
+        mode: 'single_admin',
+        channel: 'fitness',
+        linkLabel: '▶ 觀看教學影片 / 課表',
+        formFields: { title: '課表或影片標題（如：背部肌群訓練課表）', content: '動作組數、重量建議或訓練重點...', link: '教學影片網址（YouTube / Drive 連結，選填）' },
+        defaultRecords: [
+          { title: '上肢推力課表（胸／肩／三頭）', content: '槓鈴臥推 4x8、啞鈴上斜臥推 3x10、滑輪三頭下壓 3x12。', link: 'https://www.youtube.com/', timeStr: '預設課表' },
+          { title: '過去教學影片｜硬舉發力與核心穩定', content: '常見下背代償修正與呼吸節奏示範。', link: 'https://www.youtube.com/', timeStr: '影片存檔' }
+        ]
       },
       {
-        id: 'school',
-        name: '學業助教 Bot',
-        role: '大仁藥學系課業與競賽進度',
+        id: 'academic',
+        name: '學術主任 Bot',
+        role: '藥理／微免／藥學相關檔案中心',
         color: 0x3b7a57,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
-        stateText: '整理中｜微生物與免疫學講義彙整',
-        summary: '已整理本週《微生物與免疫學》重點章節，並追蹤創新創業競賽後續延伸資料。',
-        logs: [
-          '已歸檔：醫用真菌學與抗微生物製劑重點筆記',
-          '待辦：確認下週實驗室專題網站更新需求',
-          '提醒：距離期末考週尚有 4 週，建議啟動複習排程'
-        ],
+        stateText: '檔案庫運作中｜藥學專業講義與共筆',
+        summary: '彙整藥理學、微生物與免疫學、藥物化學等核心科目筆記與雲端講義檔案。',
         pos: [-5.2, 0, 0.2],
         rotY: Math.PI / 2,
-        actionType: 'note',
-        actionPlaceholder: '新增學校作業或考試截止日...'
+        mode: 'single_admin',
+        channel: 'academic',
+        linkLabel: '📄 開啟藥學檔案 / 講義',
+        formFields: { title: '科目與檔案名稱（如：微生物與免疫學 Ch.4）', content: '重點摘要、考點提示或檔案說明...', link: '雲端講義 / PDF 檔案網址（選填）' },
+        defaultRecords: [
+          { title: '微生物與免疫學｜抗微生物製劑機轉總表', content: '整理 β-lactam、Aminoglycosides 與抗真菌藥物作用機轉與抗藥性重點。', link: 'https://drive.google.com/', timeStr: '精選講義' },
+          { title: '藥理學｜自律神經系統藥物分類筆記', content: '擬交感與副交感神經受體亞型及臨床適應症對照。', link: 'https://drive.google.com/', timeStr: '課程共筆' }
+        ]
       },
       {
         id: 'editorial',
         name: '社論主筆 Bot',
-        role: '時事觀點與深度文章草稿生成',
+        role: '深度社論與時事觀點發布台',
         color: 0x7b5e7b,
         statusColor: '#d9822b',
         ringHex: 0xd9822b,
-        stateText: '撰稿中｜社區藥局與 AI 長照整合專題',
-        summary: '正在根據「社區藥局跨域整合聽力照護」架構撰寫 1,200 字深度評論草稿。',
-        logs: [
-          '大綱完成：高齡化社會下社區藥師的新角色',
-          '資料檢索：彙整 2026 年台灣長照與數位健康趨勢',
-          '等待指令：可輸入新題目立即生成草稿'
-        ],
+        stateText: '專欄連載｜醫療健康與數位轉型觀察',
+        summary: '發布原創社論、公共衛生評論與跨領域思考文章。',
         pos: [-5.2, 0, 3.0],
         rotY: Math.PI / 2,
-        actionType: 'editorial',
-        actionPlaceholder: '輸入社論題目關鍵字（將傳送給 Gemini 生成）...'
+        mode: 'single_admin',
+        channel: 'editorial',
+        linkLabel: '📖 閱讀完整社論',
+        formFields: { title: '社論標題', content: '文章導讀或完整社論內文...', link: '全文連結（Medium / Blog / 主站文章，選填）' },
+        defaultRecords: [
+          { title: '社區藥局與 AI 照護的跨域整合未來', content: '在高齡化社會趨勢下，基層藥師如何結合數位健康工具提升用藥安全與預防醫學價值。', link: 'https://regular-yun.github.io/', timeStr: '精選社論' }
+        ]
       },
       {
-        id: 'calendar',
-        name: '行程秘書 Bot',
-        role: 'Google 行事曆同步與提醒',
+        id: 'art',
+        name: '美術總監 Bot',
+        role: '視覺設計與網頁作品展示間',
         color: 0x4a7c9b,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
-        stateText: '已同步｜今日共 3 項排程',
-        summary: '已與 Google 行事曆完成雙向核對，今日下午無時間衝突。',
-        logs: [
-          '10:00 - 12:00 藥學系專業課程',
-          '15:00 - 17:00 個人工作室網站功能迭代',
-          '19:00 - 21:00 高雄／屏東家教備課與授課'
-        ],
+        stateText: '策展中｜3D 互動網頁與視覺作品集',
+        summary: '展示網頁設計專案、UI 視覺介面與插畫創作，支援圖片預覽與專案直達。',
         pos: [5.2, 0, -2.6],
         rotY: -Math.PI / 2,
-        actionType: 'none'
+        mode: 'single_admin',
+        channel: 'art',
+        linkLabel: '🎨 瀏覽作品網站',
+        formFields: { title: '作品名稱', content: '設計理念、使用技術（如 Three.js / CSS）...', link: '作品線上預覽網址（選填）', imageUrl: '作品展示圖片網址（如 https://...jpg，選填）' },
+        defaultRecords: [
+          { title: '應手建圍｜3D 溫暖木質虛擬工作室', content: '採用 Three.js 打造的互動式 3D 辦公空間，結合即時雲端資料庫同步。', link: 'https://regular-yun.github.io/ai-ysjw-office/', imageUrl: 'rug.jpg', timeStr: '代表作品' }
+        ]
       },
       {
-        id: 'gmail',
-        name: '郵件管家 Bot',
-        role: 'Gmail 未讀信件過濾與通知',
+        id: 'pr',
+        name: '公關發言人 Bot',
+        role: '官方公告發布與訪客公開留言板',
         color: 0xc84b31,
-        statusColor: '#e03e3e',
-        ringHex: 0xe03e3e,
-        stateText: '需注意｜偵測到 2 封未讀重要信件',
-        summary: '已自動過濾廣告信，篩選出 2 封與家教媒合及校務通知相關的未讀郵件。',
-        logs: [
-          '[未讀] 家教平台通知：新的閱讀理解與寫作試教詢問',
-          '[未讀] 校務系統通知：本學期選課與活動認證確認',
-          '[已歸檔] GitHub Pages 部署成功通知'
-        ],
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '開放互動｜最新公告與訪客交流區',
+        summary: '查看工作室最新動態公告，或切換至「訪客留言板」留下你的想法與足跡！',
         pos: [5.2, 0, 0.2],
         rotY: -Math.PI / 2,
-        actionType: 'none'
+        mode: 'dual_tabs',
+        tabs: [
+          {
+            key: 'pr_news',
+            label: '📢 最新公告',
+            adminOnly: true,
+            linkLabel: '查看詳情',
+            formFields: { title: '公告主旨', content: '公告詳細內容...', link: '相關連結（選填）' },
+            defaultRecords: [
+              { title: '【公告】AI 虛擬工作室資料庫系統正式上線', content: '歡迎各位訪客點擊各個工位瀏覽課表、藥學筆記與作品集，也歡迎到留言板打招呼！', timeStr: '置頂公告' }
+            ]
+          },
+          {
+            key: 'pr_board',
+            label: '💬 訪客留言板',
+            adminOnly: false,
+            formFields: { title: '你的暱稱', content: '想在公開留言板說的話...' },
+            defaultRecords: [
+              { title: '訪客小助手', content: '3D 辦公室的木質質感跟地毯好精緻！留言功能測試正常。', timeStr: '系統歡迎' }
+            ]
+          }
+        ]
       },
       {
-        id: 'ops',
-        name: '維運工程師 Bot',
-        role: 'GitHub Pages 網站健康度監控',
+        id: 'edu',
+        name: '教育顧問 Bot',
+        role: '學習歷程／教育筆記／家教資訊',
         color: 0x5c6b73,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
-        stateText: '全線正常｜HTTP 200 OK (142ms)',
-        summary: '定時探測「應手建圍」主站與藥學實驗室網站，憑證與靜態資源載入均正常。',
-        logs: [
-          'regular-yun.github.io → 200 OK（回應時間 138ms）',
-          'regular-yun.github.io/my-html-project/ → 200 OK',
-          'SSL 憑證狀態：有效（GitHub Pages 自動託管）'
-        ],
+        stateText: '招生與分享｜家教課程與學習方法論',
+        summary: '提供高雄／屏東地區一對一家教資訊、閱讀寫作與自然科學習筆記分享。',
         pos: [5.2, 0, 3.0],
         rotY: -Math.PI / 2,
-        actionType: 'ping'
+        mode: 'single_admin',
+        channel: 'edu',
+        linkLabel: '📚 查看完整筆記 / 表單',
+        formFields: { title: '主題（如：115 學期家教時段與科目說明）', content: '教學特色、適用對象、筆記重點或聯絡方式...', link: '筆記或報名表單連結（選填）' },
+        defaultRecords: [
+          { title: '家教資訊｜閱讀理解、作文指導與學科陪讀', content: '授課地區：高雄／屏東（可線上）。著重邏輯拆解與結構化寫作訓練，歡迎透過主理人聯絡窗口洽詢試教。', timeStr: '家教資訊' },
+          { title: '教育筆記｜如何建立高效的系統化筆記術', content: '結合主動回憶與間隔重複法，將繁雜學科知識轉化為長期記憶。', timeStr: '教學心得' }
+        ]
       },
       {
-        id: 'coder',
-        name: '程式架構師 Bot',
-        role: '全端開發與 Python / JS 輔助',
+        id: 'owner',
+        name: '主理人 Bot',
+        role: '個人網站傳送門與合作聯絡互動',
         color: 0xb58938,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
-        stateText: '待命中｜準備好協助編寫與除錯',
-        summary: '負責維護 3D 虛擬辦公室前端、Apps Script 接口與後續 Python/Streamlit 擴充。',
-        logs: [
-          '目前版本：Three.js r172 溫暖木質辦公室 v1.0',
-          '程式碼品質：單檔零依賴架構，手機與平板自適應',
-          '可隨時協助生成 Google Apps Script 後端腳本'
-        ],
+        stateText: '歡迎造訪｜應手建圍主理人中樞',
+        summary: '集結應手建圍旗下所有網站超連結，並提供直接傳送私人訊息／合作邀約給主理人的互動窗口。',
         pos: [0, 0, -4.5],
         rotY: 0,
-        actionType: 'code',
-        actionPlaceholder: '輸入想請架構師生成的程式需求...'
+        mode: 'dual_tabs',
+        tabs: [
+          {
+            key: 'owner_links',
+            label: '🌐 我的網站集',
+            adminOnly: true,
+            linkLabel: '前往網站 ↗',
+            formFields: { title: '網站名稱', content: '網站功能簡介...', link: '完整網址（https://...）' },
+            defaultRecords: [
+              { title: '應手建圍｜官方個人主站', content: '整合個人品牌、文章專欄與專案作品集的核心入口。', link: 'https://regular-yun.github.io/', timeStr: '官方主站' },
+              { title: '藥學實驗室與專題網頁專案', content: '學術研究與互動網頁開發展示平台。', link: 'https://regular-yun.github.io/my-html-project/', timeStr: '專題網站' },
+              { title: '應手建圍｜AI 虛擬工作室（本站）', content: '3D 互動式數位工作室與雲端資料庫看板。', link: 'https://regular-yun.github.io/ai-ysjw-office/', timeStr: '3D 工作室' }
+            ]
+          },
+          {
+            key: 'owner_contact',
+            label: '✉️ 聯絡主理人',
+            adminOnly: false,
+            formFields: { title: '您的稱呼與聯絡方式（Email / LINE / IG）', content: '請輸入合作邀約、家教詢問或給主理人的私訊內容...' },
+            defaultRecords: [
+              { title: '聯絡說明', content: '在下方填寫您的聯絡方式與訊息並送出，資料將直接存入主理人的雲端資料庫！', timeStr: '即時互動' }
+            ]
+          }
+        ]
       }
     ];
 
+    // 雲端資料庫快取物件
+    let cloudRecords = {};
+
     // ==========================================
-    // 2. 初始化 Three.js 溫暖木質場景
+    // 3. 初始化 Three.js 溫暖木質場景（保留原設計）
     // ==========================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
@@ -267,7 +345,6 @@
     controls.maxDistance = 24;
     controls.target.set(0, 0.8, -0.5);
 
-    // 燈光：暖色環境光＋半球光（天花板暖、地面反光）＋日光＋窗邊補光
     scene.add(new THREE.AmbientLight(0xfff5e4, 0.8));
     scene.add(new THREE.HemisphereLight(0xfff1dc, 0xc9a27a, 0.9));
 
@@ -294,7 +371,7 @@
     });
 
     // ==========================================
-    // 3. 打造木質地板、牆面、窗景、書櫃與擺設
+    // 4. 打造木質地板、牆面、窗景、書櫃與擺設
     // ==========================================
     const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
     const mat = (c, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -315,7 +392,7 @@
       return o;
     }
 
-    // 地板：深色底＋長短不一、色澤微異的木條
+    // 地板
     box(16, 0.4, 13, mat(0x9b6e46, 0.8), 0, -0.2, 0, scene, false);
     for (let i = 0; i < 16; i++) {
       const b = -5 + rnd() * 9;
@@ -326,8 +403,8 @@
       box(0.96, 0.012, l2, mat(c2, 0.72, 0.05), -7.5 + i, 0.003, b + 0.02 + l2 / 2, scene, false);
     }
 
-    // 中央米白編織地毯＋雙層滾邊
-    const rug = box(5.6, 0.04, 7.2, mat(0xfaf3e8, 0.95), 0, 0.02, 0.2, scene, false);
+    // 地毯
+    box(5.6, 0.04, 7.2, mat(0xfaf3e8, 0.95), 0, 0.02, 0.2, scene, false);
     const bandMat = mat(0xc9a77c, 0.95), lineMat = mat(0xe3cda6, 0.95);
     [[5.6, 0.14, 0, -3.5], [5.6, 0.14, 0, 3.5], [0.14, 7.2, -2.73, 0], [0.14, 7.2, 2.73, 0]].forEach(([w, l, x, z]) => {
       box(w, 0.045, l, bandMat, x, 0.022, 0.2 + z, scene, false);
@@ -336,8 +413,7 @@
       box(w, 0.048, l, lineMat, x, 0.022, 0.2 + z, scene, false);
     });
 
-    // 地毯主視覺：把圖片「織」進地毯，保留編織紋理與凹凸感
-    const RUG_IMG_SRC = "rug.jpg"; // 與本 HTML 放在同一個資料夾的地毯圖片
+    const RUG_IMG_SRC = "rug.jpg";
     (function paintRug() {
       const img = new Image();
       img.onload = () => {
@@ -346,20 +422,15 @@
         const x = c.getContext('2d');
         const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
         const bx = bc.getContext('2d');
-        // 編織格紋：交錯明暗的小方塊＋隨機深淺
         const weave = (ctx, dark, light, k) => {
           for (let j = 0; j < H; j += 4) for (let i = 0; i < W; i += 4) {
             const n = rnd();
-            ctx.fillStyle = ((i + j) / 4) % 2
-              ? `rgba(${light},${(0.06 + n * 0.07) * k})`
-              : `rgba(${dark},${(0.05 + n * 0.09) * k})`;
+            ctx.fillStyle = ((i + j) / 4) % 2 ? `rgba(${light},${(0.06 + n * 0.07) * k})` : `rgba(${dark},${(0.05 + n * 0.09) * k})`;
             ctx.fillRect(i, j, 4, 4);
           }
         };
         x.fillStyle = '#faf3e8'; x.fillRect(0, 0, W, H);
         weave(x, '110,80,50', '255,255,255', 1);
-
-        // 圖片再轉 180 度（正向朝前），並以圖片自身四角的底色漸層鋪滿整張地毯
         const tc = document.createElement('canvas');
         tc.width = 28; tc.height = Math.round(28 * img.height / img.width);
         const tg = tc.getContext('2d');
@@ -377,7 +448,6 @@
           x.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
           x.fillRect(i, j, 8, 8);
         }
-        // 主圖完整保留（不裁切），四邊羽化後融入底色
         const iw = 1060, ih = iw * img.height / img.width;
         const oc = document.createElement('canvas');
         oc.width = Math.round(iw); oc.height = Math.round(ih);
@@ -396,8 +466,6 @@
         x.globalAlpha = 0.97;
         x.drawImage(oc, (W - ow) / 2, (H - oh) / 2);
         x.globalAlpha = 1;
-
-        // 圖片上再蓋一層織紋與細毛，讓它看起來是織在地毯上
         weave(x, '110,80,50', '255,255,255', 1.1);
         for (let k = 0; k < 9000; k++) {
           const px = rnd() * W, py = rnd() * H, a = rnd() * Math.PI, l = 4 + rnd() * 8;
@@ -405,8 +473,6 @@
           x.lineWidth = 1;
           x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
         }
-
-        // 凹凸貼圖：只有織紋，讓光線掠過時有毛料質感
         bx.fillStyle = '#808080'; bx.fillRect(0, 0, W, H);
         weave(bx, '0,0,0', '255,255,255', 2.2);
 
@@ -427,7 +493,7 @@
       img.src = RUG_IMG_SRC;
     })();
 
-    // 牆面（保留原本兩面牆）
+    // 牆面與裝飾
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xede2d2, roughness: 0.9 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.65 });
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 3.2, 0.25), wallMat);
@@ -439,7 +505,6 @@
     leftWall.receiveShadow = true;
     scene.add(leftWall);
 
-    // 牆裙護板、腰線、踢腳板與頂部線板
     function wallDecor(len) {
       const g = new THREE.Group();
       box(len, 1.0, 0.06, mat(0xa57a55, 0.7), 0, 0.55, 0.15, g, false);
@@ -458,7 +523,6 @@
     leftDecor.rotation.y = Math.PI / 2;
     scene.add(leftDecor);
 
-    // 窗戶：木框、十字窗格、窗台與兩側窗簾
     function windowAt(g, x, y, w, h) {
       const wm = mat(0x5a3f2b, 0.6);
       const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xfff1d0, fog: false }));
@@ -478,7 +542,6 @@
     windowAt(backDecor, 4.6, 1.95, 2.4, 1.5);
     windowAt(leftDecor, -0.2, 1.95, 2.2, 1.5);
 
-    // 掛畫（抽象色塊，無文字）
     function frameArt(g, x, y, w, h, colors) {
       box(w + 0.14, h + 0.14, 0.06, trimMat, x, y, 0.17, g, false);
       box(w, h, 0.05, mat(0xfaf3e8, 0.9), x, y, 0.19, g, false);
@@ -489,7 +552,7 @@
     frameArt(leftDecor, 2.6, 2.25, 1.2, 0.8, [0xd97736, 0x3b7a57, 0x4a7c9b]);
     frameArt(leftDecor, -3.0, 2.25, 1.2, 0.8, [0x7b5e7b, 0xb58938, 0xc84b31]);
 
-    // 牆鐘
+    function legMatEarly() { return mat(0x2b211a, 0.4); }
     const clock = cyl(0.42, 0.42, 0.06, trimMat, 0, 2.5, 0.18, backDecor, 32);
     clock.rotation.x = Math.PI / 2;
     const clockFace = cyl(0.36, 0.36, 0.02, mat(0xfaf3e8, 0.8), 0, 2.5, 0.22, backDecor, 32);
@@ -497,9 +560,7 @@
     box(0.03, 0.24, 0.015, legMatEarly(), 0, 2.56, 0.24, backDecor, false);
     const minuteHand = box(0.02, 0.3, 0.015, legMatEarly(), 0.05, 2.5, 0.245, backDecor, false);
     minuteHand.rotation.z = -1.0;
-    function legMatEarly() { return mat(0x2b211a, 0.4); }
 
-    // 書櫃（後牆左側）
     (function bookshelf(g, x) {
       const wm = mat(0x6f4e37, 0.65);
       const z = 0.32;
@@ -508,7 +569,7 @@
       box(0.06, 2.3, 0.36, wm, x + 1.07, 1.15, z, g);
       [0.05, 0.62, 1.19, 1.76, 2.3].forEach((sy) => box(2.2, 0.06, 0.36, wm, x, sy, z, g));
       const palette = [0xc97a57, 0x4f772d, 0x4a7c9b, 0xd9a441, 0x7b5e7b, 0xefe3cf, 0x9c3d2e, 0x3d5a80];
-      [0.08, 0.65, 1.22, 1.79].forEach((sy, row) => {
+      [0.08, 0.65, 1.22, 1.79].forEach((sy) => {
         let bx = x - 0.98;
         while (bx < x + 0.95) {
           const w = 0.05 + rnd() * 0.07, h = 0.3 + rnd() * 0.17;
@@ -519,7 +580,6 @@
       });
     })(backDecor, -5);
 
-    // 角落室內大植栽
     function createPlant(x, z, scale = 1) {
       const group = new THREE.Group();
       const pot = new THREE.Mesh(
@@ -529,8 +589,8 @@
       pot.position.y = 0.325 * scale;
       pot.castShadow = true;
       group.add(pot);
-      const rim = cyl(0.45 * scale, 0.45 * scale, 0.07 * scale, mat(0xb8694a, 0.85), 0, 0.65 * scale, 0, group);
-      const soil = cyl(0.38 * scale, 0.38 * scale, 0.02, mat(0x3b2a1e, 1), 0, 0.68 * scale, 0, group);
+      cyl(0.45 * scale, 0.45 * scale, 0.07 * scale, mat(0xb8694a, 0.85), 0, 0.65 * scale, 0, group);
+      cyl(0.38 * scale, 0.38 * scale, 0.02, mat(0x3b2a1e, 1), 0, 0.68 * scale, 0, group);
       const greens = [mat(0x4f772d, 0.7), mat(0x6a994e, 0.7), mat(0x386641, 0.7)];
       for (let i = 0; i < 9; i++) {
         const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * scale, 1), greens[i % 3]);
@@ -549,13 +609,11 @@
     createPlant(-7.1, 5.5, 1.0);
     createPlant(7.1, 5.5, 0.9);
 
-    // 落地燈（右側）
     cyl(0.2, 0.22, 0.04, legMatEarly(), 7.0, 0.02, -4.3, scene, 16);
     cyl(0.02, 0.02, 1.5, legMatEarly(), 7.0, 0.77, -4.3, scene, 8);
     const floorShade = cyl(0.2, 0.3, 0.34, new THREE.MeshStandardMaterial({ color: 0xf4d9a8, emissive: 0xf4a261, emissiveIntensity: 0.5 }), 7.0, 1.65, -4.3, scene, 20);
     floorShade.castShadow = false;
 
-    // 空中飄浮的細小塵粒（陽光感）
     const DUST = 90;
     const dustPos = new Float32Array(DUST * 3);
     for (let i = 0; i < DUST; i++) {
@@ -568,7 +626,7 @@
     scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfff0cf, size: 0.05, transparent: true, opacity: 0.55, depthWrite: false })));
 
     // ==========================================
-    // 4. 建立 7 個胡桃木工位與方塊機器人
+    // 5. 建立 7 個胡桃木工位與方塊機器人（保留原外型）
     // ==========================================
     const interactiveMeshes = [];
     const botObjects = [];
@@ -582,7 +640,6 @@
     const chairFabric = mat(0x5b4636, 0.9);
     const chairMetal = mat(0x2b211a, 0.4, 0.3);
 
-    // 螢幕畫面：以彩色線條模擬介面（不含文字）
     function screenTexture(hex) {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 144;
@@ -610,14 +667,12 @@
       workstation.position.set(...staff.pos);
       workstation.rotation.y = staff.rotY;
 
-      // 辦公桌面（圓角）
       const deskTop = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.1, 1.05, 3, 0.03), deskWoodMat);
       deskTop.position.set(0, 0.78, 0.55);
       deskTop.castShadow = true;
       deskTop.receiveShadow = true;
       workstation.add(deskTop);
 
-      // 桌腳
       [[-0.95, 0.1], [0.95, 0.1], [-0.95, 1.0], [0.95, 1.0]].forEach(([lx, lz]) => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.08), legMat);
         leg.position.set(lx, 0.39, lz);
@@ -625,12 +680,10 @@
         workstation.add(leg);
       });
 
-      // 側邊抽屜櫃與把手
       box(0.5, 0.5, 0.85, mat(0x5a3f2b, 0.6), 0.65, 0.5, 0.55, workstation);
       box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.6, 0.985, workstation, false);
       box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.38, 0.985, workstation, false);
 
-      // 電腦螢幕：機身＋面向員工的畫面
       const stand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.12), legMat);
       stand.position.set(0, 0.92, 0.78);
       workstation.add(stand);
@@ -648,7 +701,6 @@
       screen.rotation.y = Math.PI;
       workstation.add(screen);
 
-      // 鍵盤、滑鼠、馬克杯、筆記本、桌牌
       box(0.5, 0.025, 0.17, mat(0xe9e1d3, 0.6), 0, 0.843, 0.4, workstation);
       box(0.07, 0.03, 0.11, mat(0xe9e1d3, 0.6), 0.45, 0.845, 0.42, workstation);
       cyl(0.055, 0.05, 0.1, mat(0xfaf3e8, 0.6), -0.78, 0.88, 0.78, workstation, 16);
@@ -659,7 +711,6 @@
       notebook.rotation.y = 0.25;
       box(0.46, 0.012, 0.1, mat(staff.color, 0.5), 0, 0.836, 1.0, workstation, false);
 
-      // 暖黃小檯燈（加上燈臂）
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 12), legMat);
       lampBase.position.set(0.75, 0.85, 0.75);
       workstation.add(lampBase);
@@ -672,7 +723,6 @@
       lampShade.rotation.z = 0.25;
       workstation.add(lampShade);
 
-      // 辦公椅：椅墊、靠背、升降桿、五爪腳與輪子
       box(0.7, 0.08, 0.62, chairFabric, 0, 0.24, -0.25, workstation);
       box(0.64, 0.58, 0.07, chairFabric, 0, 0.62, -0.58, workstation);
       cyl(0.04, 0.04, 0.2, chairMetal, 0, 0.12, -0.25, workstation, 10);
@@ -685,20 +735,13 @@
         workstation.add(wheel);
       }
 
-      // 狀態光圈（腳下）
       const ringGeo = new THREE.RingGeometry(0.45, 0.62, 32);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: staff.ringHex,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.85
-      });
+      const ringMat = new THREE.MeshBasicMaterial({ color: staff.ringHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
       const ring = new THREE.Mesh(ringGeo, ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(0, 0.03, -0.25);
       workstation.add(ring);
 
-      // 機器人角色本體（圓角機身、螢幕臉、雙臂、坐姿雙腿）
       const botGroup = new THREE.Group();
       botGroup.position.set(0, 0, -0.25);
       const bodyMat = new THREE.MeshStandardMaterial({ color: staff.color, roughness: 0.4 });
@@ -727,7 +770,6 @@
       addB(new RoundedBoxGeometry(0.26, 0.12, 0.02, 2, 0.01),
         new THREE.MeshStandardMaterial({ color: staff.ringHex, emissive: staff.ringHex, emissiveIntensity: 0.7 }), 0, 0.62, 0.215);
 
-      // 雙臂（以肩為軸，可小幅擺動模擬打字）
       const arms = [-1, 1].map((s) => {
         const pivot = new THREE.Group();
         pivot.position.set(s * 0.37, 0.86, 0);
@@ -739,14 +781,12 @@
         return pivot;
       });
 
-      // 坐姿雙腿
       [-1, 1].forEach((s) => {
         addB(new RoundedBoxGeometry(0.16, 0.13, 0.4, 2, 0.04), darkMat, s * 0.14, 0.35, 0.2);
         addB(new RoundedBoxGeometry(0.13, 0.34, 0.13, 2, 0.04), darkMat, s * 0.14, 0.15, 0.4);
         addB(new RoundedBoxGeometry(0.15, 0.07, 0.24, 2, 0.03), legMat, s * 0.14, 0.035, 0.47);
       });
 
-      // 頭頂天線
       const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 8), legMat);
       stalk.position.set(0, 1.5, 0);
       botGroup.add(stalk);
@@ -760,31 +800,33 @@
       workstation.add(botGroup);
       scene.add(workstation);
 
-      // 建立 HTML 浮動標籤
       const labelEl = document.createElement('div');
       labelEl.className = 'bot-label';
       labelEl.innerHTML = `<span class="status-pill" style="background:${staff.statusColor}"></span>${staff.name}`;
       labelEl.addEventListener('click', () => openDrawer(staff.id));
       labelsLayer.appendChild(labelEl);
 
-      botObjects.push({
-        staff,
-        botGroup,
-        ring,
-        antenna,
-        arms,
-        eyes,
-        labelEl,
-        phase: Math.random() * Math.PI * 2
-      });
+      botObjects.push({ staff, botGroup, ring, antenna, arms, eyes, labelEl, phase: Math.random() * Math.PI * 2 });
     });
 
     // ==========================================
-    // 5. 互動邏輯：點擊選取、抽屜面板、底部 Dock
+    // 6. 互動抽屜、資料庫讀寫與權限控制
     // ==========================================
     const drawer = document.getElementById('detail-drawer');
     const dock = document.getElementById('roster-dock');
+    const adminBtn = document.getElementById('btn-admin-login');
     let selectedStaffId = null;
+    let activeSubTabIndex = 0;
+
+    function updateAdminButtonUI() {
+      if (ADMIN_PASSCODE) {
+        adminBtn.textContent = '管理員已登入（登出）';
+        adminBtn.classList.add('admin-active');
+      } else {
+        adminBtn.textContent = '管理者登入';
+        adminBtn.classList.remove('admin-active');
+      }
+    }
 
     function renderDock() {
       dock.innerHTML = '';
@@ -792,9 +834,16 @@
         const btn = document.createElement('button');
         btn.className = `dock-item ${selectedStaffId === s.id ? 'active' : ''}`;
         btn.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${s.statusColor};display:inline-block;"></span>${s.name.replace(' Bot', '')}`;
-        btn.onclick = () => openDrawer(s.id);
+        btn.onclick = () => {
+          activeSubTabIndex = 0;
+          openDrawer(s.id);
+        };
         dock.appendChild(btn);
       });
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function openDrawer(staffId) {
@@ -808,76 +857,143 @@
       document.getElementById('drawer-state-title').textContent = staff.stateText;
       document.getElementById('drawer-summary').textContent = staff.summary;
 
-      const logList = document.getElementById('drawer-logs');
-      logList.innerHTML = staff.logs.map((item) => `<li>${item}</li>`).join('');
+      const tabsContainer = document.getElementById('drawer-tabs-container');
+      tabsContainer.innerHTML = '';
 
+      // 決定目前顯示哪個頻道資料（單頻道 或 雙分頁頻道）
+      let currentConfig = staff;
+      if (staff.mode === 'dual_tabs') {
+        const tabBar = document.createElement('div');
+        tabBar.className = 'sub-tabs';
+        staff.tabs.forEach((tab, idx) => {
+          const tBtn = document.createElement('button');
+          tBtn.className = `sub-tab ${activeSubTabIndex === idx ? 'active' : ''}`;
+          tBtn.textContent = tab.label;
+          tBtn.onclick = () => {
+            activeSubTabIndex = idx;
+            openDrawer(staff.id);
+          };
+          tabBar.appendChild(tBtn);
+        });
+        tabsContainer.appendChild(tabBar);
+        currentConfig = staff.tabs[activeSubTabIndex];
+      }
+
+      const channelKey = currentConfig.channel || currentConfig.key;
+      const remoteList = cloudRecords[channelKey] || [];
+      const displayList = [...remoteList, ...(currentConfig.defaultRecords || [])];
+
+      const recordListEl = document.getElementById('drawer-records');
+      recordListEl.innerHTML = displayList.map((item) => {
+        const imgHtml = item.imageUrl ? `<img class="record-card-img" src="${escapeHtml(item.imageUrl)}" alt="作品預覽" onerror="this.style.display='none'" />` : '';
+        const linkHtml = item.link ? `<a class="record-card-link" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${currentConfig.linkLabel || '前往連結 ↗'}</a>` : '';
+        return `
+          <li class="record-card">
+            <div class="record-card-header">
+              <span class="record-card-title">${escapeHtml(item.title)}</span>
+              <span class="record-card-time">${escapeHtml(item.timeStr || '')}</span>
+            </div>
+            <div class="record-card-body">${escapeHtml(item.content)}</div>
+            ${imgHtml}
+            ${linkHtml}
+          </li>
+        `;
+      }).join('');
+
+      // 渲染底部互動／管理員發布表單
       const actionArea = document.getElementById('drawer-action');
       actionArea.innerHTML = '';
 
-      if (staff.actionType === 'note' || staff.actionType === 'editorial' || staff.actionType === 'code') {
-        const input = document.createElement('textarea');
-        input.rows = 2;
-        input.placeholder = staff.actionPlaceholder;
+      const isPublicInteractive = currentConfig.adminOnly === false;
+      const canPost = isPublicInteractive || Boolean(ADMIN_PASSCODE);
+
+      if (!canPost) {
+        const hint = document.createElement('div');
+        hint.className = 'admin-hint';
+        hint.textContent = '🔒 僅工作室管理者登入後可發布新內容（訪客可直接瀏覽與點擊連結）';
+        actionArea.appendChild(hint);
+      } else {
+        const label = document.createElement('div');
+        label.className = 'action-area-label';
+        label.textContent = isPublicInteractive ? '✍️ 公開互動區（送出後自動存入雲端）' : '🛠️ 管理者發布至雲端資料庫';
+        actionArea.appendChild(label);
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.placeholder = currentConfig.formFields.title;
+        actionArea.appendChild(titleInput);
+
+        const contentInput = document.createElement('textarea');
+        contentInput.rows = 2;
+        contentInput.placeholder = currentConfig.formFields.content;
+        actionArea.appendChild(contentInput);
+
+        let linkInput = null;
+        if (currentConfig.formFields.link) {
+          linkInput = document.createElement('input');
+          linkInput.type = 'url';
+          linkInput.placeholder = currentConfig.formFields.link;
+          actionArea.appendChild(linkInput);
+        }
+
+        let imgInput = null;
+        if (currentConfig.formFields.imageUrl) {
+          imgInput = document.createElement('input');
+          imgInput.type = 'url';
+          imgInput.placeholder = currentConfig.formFields.imageUrl;
+          actionArea.appendChild(imgInput);
+        }
 
         const submitBtn = document.createElement('button');
         submitBtn.className = 'btn-primary';
-        submitBtn.textContent = staff.actionType === 'editorial' ? '派發題目給主筆' : '寫入工作紀錄';
+        submitBtn.textContent = isPublicInteractive ? '送出訊息並存檔' : '發布並永久儲存至試算表';
+
         submitBtn.onclick = async () => {
-          const val = input.value.trim();
-          if (!val) return;
+          const title = titleInput.value.trim();
+          const content = contentInput.value.trim();
+          const link = linkInput ? linkInput.value.trim() : '';
+          const imageUrl = imgInput ? imgInput.value.trim() : '';
+
+          if (!title && !content) {
+            alert('請至少輸入標題或內容！');
+            return;
+          }
 
           if (!GAS_WEB_APP_URL) {
-            const timeStr = new Date().toTimeString().slice(0, 5);
-            staff.logs.unshift(`${timeStr} [本地暫存] ${val}`);
-            input.value = '';
-            openDrawer(staff.id);
+            alert('尚未設定 Apps Script 資料庫網址，請先在程式碼中填入 DEFAULT_GAS_URL！');
             return;
           }
 
           submitBtn.disabled = true;
-          submitBtn.textContent = '正在寫入雲端...';
+          submitBtn.textContent = '正在寫入雲端資料庫...';
+
           try {
             const res = await fetch(GAS_WEB_APP_URL, {
               method: 'POST',
               body: JSON.stringify({
-                pass: OFFICE_PASSCODE,
-                staffId: staff.id,
-                text: val
+                pass: ADMIN_PASSCODE,
+                channel: channelKey,
+                title,
+                content,
+                link,
+                imageUrl
               })
             });
             const result = await res.json();
             if (result.success) {
-              staff.logs.unshift(result.entry);
-              input.value = '';
+              if (!cloudRecords[channelKey]) cloudRecords[channelKey] = [];
+              cloudRecords[channelKey].unshift(result.item);
+              openDrawer(staff.id);
             } else {
-              alert('寫入失敗：' + (result.error || '請確認密碼與部署版本'));
+              alert('寫入失敗：' + (result.error || '請確認密碼或後端版本'));
             }
           } catch (err) {
-            alert('網路連線異常，無法寫入雲端試算表');
+            alert('雲端連線失敗，請檢查網路或 Apps Script 部署權限');
           } finally {
             submitBtn.disabled = false;
-            openDrawer(staff.id);
           }
         };
-        actionArea.appendChild(input);
         actionArea.appendChild(submitBtn);
-      } else if (staff.actionType === 'ping') {
-        const pingBtn = document.createElement('button');
-        pingBtn.className = 'btn-primary';
-        pingBtn.textContent = '立即測試網站連線';
-        pingBtn.onclick = async () => {
-          pingBtn.textContent = '探測中...';
-          const start = performance.now();
-          try {
-            await fetch('https://regular-yun.github.io/', { mode: 'no-cors' });
-            const ms = Math.round(performance.now() - start);
-            staff.logs.unshift(`${new Date().toTimeString().slice(0, 5)} 手動探測成功（延遲約 ${ms}ms）`);
-          } catch (e) {
-            staff.logs.unshift(`${new Date().toTimeString().slice(0, 5)} 探測異常，請檢查網路`);
-          }
-          openDrawer(staff.id);
-        };
-        actionArea.appendChild(pingBtn);
       }
 
       drawer.classList.add('open');
@@ -894,44 +1010,51 @@
       controls.target.set(0, 0.8, -0.5);
     };
 
-    // 預留第二階段 Google Apps Script 真實 API 連線設定
-    document.getElementById('btn-connect-api').onclick = () => {
-      const url = prompt('請貼上第二階段部署的 Google Apps Script Web App 網址（留空則維持展示模式）：', GAS_WEB_APP_URL);
-      if (url === null) return;
-      const pass = prompt('請輸入私人看板讀取密碼：', OFFICE_PASSCODE);
-      localStorage.setItem('gas_office_url', url.trim());
-      localStorage.setItem('gas_office_pass', (pass || '').trim());
-      GAS_WEB_APP_URL = url.trim();
-      OFFICE_PASSCODE = (pass || '').trim();
-      if (GAS_WEB_APP_URL) {
-        fetchLiveOfficeData();
-      } else {
-        document.getElementById('sync-status').textContent = '模式：展示模擬中（點擊員工查看任務終端）';
-      }
+    document.getElementById('btn-refresh-db').onclick = () => {
+      fetchCloudDatabase();
     };
 
-    async function fetchLiveOfficeData() {
-      if (!GAS_WEB_APP_URL) return;
-      document.getElementById('sync-status').textContent = '正在同步 Google 雲端狀態...';
+    adminBtn.onclick = () => {
+      if (ADMIN_PASSCODE) {
+        if (confirm('確定要登出管理者模式嗎？')) {
+          ADMIN_PASSCODE = '';
+          localStorage.removeItem('gas_office_pass');
+          updateAdminButtonUI();
+          if (selectedStaffId) openDrawer(selectedStaffId);
+        }
+        return;
+      }
+      const pass = prompt('請輸入工作室管理者密碼（輸入後可新增課表、檔案、社論、作品與公告）：');
+      if (pass === null || !pass.trim()) return;
+      ADMIN_PASSCODE = pass.trim();
+      localStorage.setItem('gas_office_pass', ADMIN_PASSCODE);
+      updateAdminButtonUI();
+      if (selectedStaffId) openDrawer(selectedStaffId);
+    };
+
+    async function fetchCloudDatabase() {
+      const statusEl = document.getElementById('sync-status');
+      if (!GAS_WEB_APP_URL) {
+        statusEl.textContent = '目前為本地展示模式（尚未填入 Apps Script 網址）';
+        return;
+      }
+      statusEl.textContent = '正在同步雲端資料庫...';
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?pass=${encodeURIComponent(OFFICE_PASSCODE)}`);
+        const res = await fetch(GAS_WEB_APP_URL, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
-        if (data && Array.isArray(data.staff)) {
-          data.staff.forEach((remote) => {
-            const local = staffRoster.find((s) => s.id === remote.id);
-            if (local) {
-              Object.assign(local, remote);
-            }
-          });
-          renderDock();
-          document.getElementById('sync-status').textContent = `已連線｜最後同步：${new Date().toTimeString().slice(0, 5)}`;
+        if (data && data.success && data.records) {
+          cloudRecords = data.records;
+          statusEl.textContent = `資料庫已連線｜最後同步：${new Date().toTimeString().slice(0, 5)}`;
+          if (selectedStaffId) openDrawer(selectedStaffId);
+        } else {
+          statusEl.textContent = '資料庫讀取異常（請確認後端已更新為 v2.0）';
         }
       } catch (err) {
-        document.getElementById('sync-status').textContent = '雲端連線失敗（目前顯示本地快取）';
+        statusEl.textContent = '雲端同步失敗（顯示內建預設資料）';
       }
     }
 
-    // 3D 滑鼠點擊射線偵測
+    // 3D 點擊射線
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downPos = { x: 0, y: 0 };
@@ -948,15 +1071,17 @@
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes);
       if (hits.length > 0) {
+        activeSubTabIndex = 0;
         openDrawer(hits[0].object.userData.staffId);
       }
     });
 
+    updateAdminButtonUI();
     renderDock();
-    if (GAS_WEB_APP_URL) fetchLiveOfficeData();
+    fetchCloudDatabase();
 
     // ==========================================
-    // 6. 動畫迴圈與 3D→2D 標籤投影
+    // 7. 動畫迴圈
     // ==========================================
     const tempVec = new THREE.Vector3();
 
@@ -965,22 +1090,15 @@
       const t = time * 0.0025;
 
       botObjects.forEach((item) => {
-        // 呼吸起伏與微幅擺動（坐姿，幅度略小）
         item.botGroup.position.y = Math.sin(t + item.phase) * 0.02;
         item.botGroup.rotation.y = Math.sin(t * 0.7 + item.phase) * 0.08;
-
-        // 雙臂交替小幅打字動作
         item.arms[0].rotation.x = 0.03 + Math.sin(t * 5 + item.phase) * 0.025;
         item.arms[1].rotation.x = 0.03 + Math.sin(t * 5 + item.phase + Math.PI) * 0.025;
 
-        // 眨眼
         const blink = ((time / 1000) + item.phase * 2) % 4 > 3.88 ? 0.1 : 1;
         item.eyes.forEach((e) => { e.scale.y = blink; });
-
-        // 腳下光圈呼吸透明度
         item.ring.material.opacity = 0.55 + Math.sin(t * 1.5 + item.phase) * 0.3;
 
-        // 計算頭頂標籤在螢幕上的 2D 座標
         item.botGroup.getWorldPosition(tempVec);
         tempVec.y += 1.75;
         tempVec.project(camera);
@@ -996,7 +1114,6 @@
         }
       });
 
-      // 塵粒緩慢上飄
       for (let i = 0; i < DUST; i++) {
         dustPos[i * 3 + 1] += 0.0015 + (i % 5) * 0.0004;
         dustPos[i * 3] += Math.sin(t * 0.5 + i) * 0.0008;
