@@ -1,1 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>應手建圍｜AI 虛擬工作室看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-warm: #f5efe6;
+      --wood-dark: #4a3525;
+      --wood-mid: #7c583a;
+      --panel-bg: rgba(252, 248, 242, 0.92);
+      --border-warm: #dfd3c3;
+      --text-main: #2d2218;
+      --text-muted: #6e5d4f;
+      --accent-amber: #c87d32;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', sans-serif; }
+    body { overflow: hidden; background-color: var(--bg-warm); color: var(--text-main); }
+    #canvas-container { width: 100vw; height: 100vh; display: block; }
+    .top-bar { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; flex-wrap: wrap; gap: 8px; }
+    .studio-badge { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 12px 18px; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.08); pointer-events: auto; }
+    .studio-badge h1 { font-size: 1.1rem; font-weight: 700; color: var(--wood-dark); display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 9px; height: 9px; background-color: #2e9e5b; border-radius: 50%; box-shadow: 0 0 8px #2e9e5b; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
+    .studio-badge p { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+    .controls-group { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-warm { background: var(--panel-bg); border: 1px solid var(--border-warm); color: var(--wood-dark); padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06); }
+    .btn-warm:hover { background: var(--wood-dark); color: #fff; }
+    .bot-label { position: absolute; transform: translate(-50%, -100%); background: rgba(45, 34, 24, 0.88); color: #fcf8f2; padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; white-space: nowrap; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease, background 0.15s ease; user-select: none; }
+    .bot-label:hover { background: var(--accent-amber); transform: translate(-50%, -108%) scale(1.05); }
+    .bot-label .status-pill { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+    .roster-dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 8px 12px; display: flex; gap: 6px; max-width: 94vw; overflow-x: auto; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.1); z-index: 10; }
+    .dock-item { border: 1px solid transparent; background: transparent; padding: 6px 11px; border-radius: 9px; font-size: 0.8rem; color: var(--text-main); cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .dock-item:hover, .dock-item.active { background: #eadfce; border-color: var(--wood-mid); font-weight: 700; }
+    .drawer { position: fixed; top: 84px; right: 16px; bottom: 76px; width: 350px; max-width: calc(100vw - 32px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-warm); border-radius: 16px; padding: 20px; box-shadow: -8px 12px 32px rgba(74, 53, 37, 0.12); transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 20; display: flex; flex-direction: column; overflow-y: auto; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-warm); padding-bottom: 12px; margin-bottom: 14px; }
+    .drawer-title h2 { font-size: 1.15rem; color: var(--wood-dark); }
+    .drawer-title span { font-size: 0.8rem; color: var(--text-muted); }
+    .close-btn { background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; line-height: 1; }
+    .status-box { background: #efe6d8; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; }
+    .status-box strong { display: block; margin-bottom: 4px; color: var(--wood-dark); }
+    .log-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; flex: 1; }
+    .log-list li { background: #fff; border: 1px solid var(--border-warm); border-radius: 8px; padding: 9px 11px; line-height: 1.45; word-break: break-word; }
+    .action-area { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-warm); display: flex; flex-direction: column; gap: 8px; }
+    .action-area input, .action-area textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-warm); border-radius: 8px; font-size: 0.84rem; background: #fff; }
+    .btn-primary { background: var(--wood-dark); color: #fff; border: none; padding: 9px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+    .btn-primary:hover { background: var(--accent-amber); }
+    .hint-tag { font-size: 0.75rem; color: var(--text-muted); }
 
+    /* 私人安全門禁遮罩（溫暖木質風格） */
+    .security-gate {
+      position: fixed; inset: 0; background: rgba(245, 239, 230, 0.85);
+      backdrop-filter: blur(14px); z-index: 100; display: flex;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .security-gate.hidden { display: none; }
+    .gate-card {
+      background: #fcf8f2; border: 1px solid var(--border-warm); border-radius: 20px;
+      padding: 28px; width: 100%; max-width: 400px;
+      box-shadow: 0 16px 40px rgba(74, 53, 37, 0.14); text-align: center;
+    }
+    .gate-card h2 { color: var(--wood-dark); font-size: 1.25rem; margin-bottom: 6px; }
+    .gate-card p { color: var(--text-muted); font-size: 0.84rem; margin-bottom: 18px; line-height: 1.5; }
+    .gate-card input {
+      width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border-warm);
+      border-radius: 10px; font-size: 0.88rem; background: #fff;
+    }
+    .gate-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .btn-ghost { background: transparent; border: none; color: var(--text-muted); font-size: 0.8rem; cursor: pointer; text-decoration: underline; margin-top: 4px; }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 安全門禁驗證畫面 -->
+  <div class="security-gate" id="security-gate">
+    <div class="gate-card">
+      <h2>應手建圍｜私人辦公室門禁</h2>
+      <p>輸入你的 Google Apps Script 網址與通行密碼，解鎖雲端記憶與 Google 生態連動。</p>
+      <input type="text" id="gate-url" placeholder="貼上 Apps Script Web App 網址 (/exec)" />
+      <input type="password" id="gate-pass" placeholder="輸入私人通行密碼" />
+      <div class="gate-actions">
+        <button class="btn-primary" id="btn-gate-unlock">解鎖並同步 Google 工作區</button>
+        <button class="btn-ghost" id="btn-gate-demo">暫時以訪客展示模式瀏覽</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <div class="studio-badge">
+      <h1><span class="live-dot"></span>應手建圍｜AI 虛擬工作室</h1>
+      <p id="sync-status">模式：展示模擬中（點擊員工查看任務終端）</p>
+    </div>
+    <div class="controls-group">
+      <button class="btn-warm" id="btn-sync-now">立即同步</button>
+      <button class="btn-warm" id="btn-reset-cam">重置視角</button>
+      <button class="btn-warm" id="btn-connect-api">門禁設定</button>
+    </div>
+  </div>
+
+  <div id="labels-layer"></div>
+  <div id="canvas-container"></div>
+
+  <div class="roster-dock" id="roster-dock"></div>
+
+  <aside class="drawer" id="detail-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <h2 id="drawer-name">員工名稱</h2>
+        <span id="drawer-role">負責職務</span>
+      </div>
+      <button class="close-btn" id="btn-close-drawer">&times;</button>
+    </div>
+    <div class="status-box">
+      <strong id="drawer-state-title">目前狀態：作業中</strong>
+      <div id="drawer-summary">載入中...</div>
+    </div>
+    <ul class="log-list" id="drawer-logs"></ul>
+    <div class="action-area" id="drawer-action"></div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    // ==========================================
+    // 1. 7 位 AI 員工設定檔（由 Apps Script 雲端記憶覆寫）
+    // ==========================================
+    let GAS_WEB_APP_URL = localStorage.getItem('gas_office_url') || '';
+    let OFFICE_PASSCODE = localStorage.getItem('gas_office_pass') || '';
+
+    const staffRoster = [
+      {
+        id: 'fitness',
+        name: '體能教練 Bot',
+        role: '健身課表與巨量營養追蹤',
+        color: 0xd97736,
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '監控中｜今日重訓與營養目標',
+        summary: '今日目標：蛋白質 140g、鎂與維生素 C 補充提醒。建議安排背肌與二頭肌訓練。',
+        logs: [
+          '08:30 已記錄早餐：全麥吐司、水煮蛋、無糖豆漿',
+          '12:00 提醒補充水分至 2000ml 以上',
+          '17:30 傍晚重訓時段預留（臥推與硬舉組數追蹤）'
+        ],
+        pos: [-5.2, 0, -2.6],
+        rotY: Math.PI / 2,
+        actionType: 'note',
+        actionPlaceholder: '記錄訓練組數或飲食（開頭加 [日曆] 可同步排程）...'
+      },
+      {
+        id: 'school',
+        name: '學業助教 Bot',
+        role: '大仁藥學系課業與競賽進度',
+        color: 0x3b7a57,
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '整理中｜微生物與免疫學講義彙整',
+        summary: '已整理本週《微生物與免疫學》重點章節，並追蹤創新創業競賽後續延伸資料。',
+        logs: [
+          '已歸檔：醫用真菌學與抗微生物製劑重點筆記',
+          '待辦：確認下週實驗室專題網站更新需求',
+          '提醒：距離期末考週尚有 4 週，建議啟動複習排程'
+        ],
+        pos: [-5.2, 0, 0.2],
+        rotY: Math.PI / 2,
+        actionType: 'note',
+        actionPlaceholder: '新增作業或考試提醒（開頭加 [日曆] 可自動建行程）...'
+      },
+      {
+        id: 'editorial',
+        name: '社論主筆 Bot',
+        role: '時事觀點與 Google 文件草稿生成',
+        color: 0x7b5e7b,
+        statusColor: '#d9822b',
+        ringHex: 0xd9822b,
+        stateText: '撰稿中｜社區藥局與 AI 長照整合專題',
+        summary: '派發題目後，將自動在你的 Google 雲端硬碟建立一份 Google 文件草稿。',
+        logs: [
+          '大綱完成：高齡化社會下社區藥師的新角色',
+          '資料檢索：彙整 2026 年台灣長照與數位健康趨勢',
+          '等待指令：輸入題目即可自動建立 Google Doc 草稿'
+        ],
+        pos: [-5.2, 0, 3.0],
+        rotY: Math.PI / 2,
+        actionType: 'editorial',
+        actionPlaceholder: '輸入社論題目（將自動在 Google 雲端硬碟建立文件）...'
+      },
+      {
+        id: 'calendar',
+        name: '行程秘書 Bot',
+        role: 'Google 行事曆即時雙向同步',
+        color: 0x4a7c9b,
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '已同步｜今日排程監控中',
+        summary: '連線 Google 帳號後，自動抓取你今日真實的 Google 日曆事件。',
+        logs: [
+          '10:00 - 12:00 藥學系專業課程',
+          '15:00 - 17:00 個人工作室網站功能迭代',
+          '19:00 - 21:00 高雄／屏東家教備課與授課'
+        ],
+        pos: [5.2, 0, -2.6],
+        rotY: -Math.PI / 2,
+        actionType: 'none'
+      },
+      {
+        id: 'gmail',
+        name: '郵件管家 Bot',
+        role: 'Gmail 未讀信件即時掃描',
+        color: 0xc84b31,
+        statusColor: '#e03e3e',
+        ringHex: 0xe03e3e,
+        stateText: '需注意｜偵測到未讀重要信件',
+        summary: '連線 Google 帳號後，自動讀取 Gmail 收件匣最新未讀主旨。',
+        logs: [
+          '[未讀] 家教平台通知：新的閱讀理解與寫作試教詢問',
+          '[未讀] 校務系統通知：本學期選課與活動認證確認',
+          '[已歸檔] GitHub Pages 部署成功通知'
+        ],
+        pos: [5.2, 0, 0.2],
+        rotY: -Math.PI / 2,
+        actionType: 'none'
+      },
+      {
+        id: 'ops',
+        name: '維運工程師 Bot',
+        role: 'GitHub Pages 網站健康度監控',
+        color: 0x5c6b73,
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '全線正常｜HTTP 200 OK (142ms)',
+        summary: '定時探測「應手建圍」主站與藥學實驗室網站，憑證與靜態資源載入均正常。',
+        logs: [
+          'regular-yun.github.io → 200 OK（回應時間 138ms）',
+          'regular-yun.github.io/my-html-project/ → 200 OK',
+          'SSL 憑證狀態：有效（GitHub Pages 自動託管）'
+        ],
+        pos: [5.2, 0, 3.0],
+        rotY: -Math.PI / 2,
+        actionType: 'ping'
+      },
+      {
+        id: 'coder',
+        name: '程式架構師 Bot',
+        role: '全端開發與技術規格文件歸檔',
+        color: 0xb58938,
+        statusColor: '#2e9e5b',
+        ringHex: 0x2e9e5b,
+        stateText: '待命中｜準備好協助編寫與除錯',
+        summary: '輸入開發需求後，將同步在 Google 雲端硬碟建立技術筆記文件。',
+        logs: [
+          '目前版本：Three.js r172 溫暖木質辦公室 v1.2（Google 生態整合版）',
+          '後端引擎：Google Apps Script + Sheets + Calendar + Gmail + Drive',
+          '可隨時寫入開發需求並自動建立雲端規格書'
+        ],
+        pos: [0, 0, -4.5],
+        rotY: 0,
+        actionType: 'code',
+        actionPlaceholder: '輸入程式開發需求（自動建 Google Doc 規格書）...'
+      }
+    ];
+
+    // ==========================================
+    // 2. 初始化 Three.js 溫暖木質場景
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf5efe6);
+    scene.fog = new THREE.Fog(0xf5efe6, 18, 36);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(11, 10.5, 12.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 6;
+    controls.maxDistance = 24;
+    controls.target.set(0, 0.8, -0.5);
+
+    scene.add(new THREE.AmbientLight(0xfff5e4, 0.8));
+    scene.add(new THREE.HemisphereLight(0xfff1dc, 0xc9a27a, 0.9));
+
+    const sunLight = new THREE.DirectionalLight(0xffe6c2, 1.9);
+    sunLight.position.set(9, 14, 8);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 35;
+    const d = 10;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.02;
+    scene.add(sunLight);
+
+    [[4.6, 2.2, -5.6], [-7.0, 2.2, 0.2]].forEach(([x, y, z]) => {
+      const p = new THREE.PointLight(0xffe9c8, 9, 9, 2);
+      p.position.set(x, y, z);
+      scene.add(p);
+    });
+
+    // ==========================================
+    // 3. 打造木質地板、牆面、窗景、書櫃與擺設
+    // ==========================================
+    const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    const mat = (c, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    function box(w, h, dp, m, x, y, z, parent, shadow = true) {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), m);
+      o.position.set(x, y, z);
+      o.castShadow = shadow;
+      o.receiveShadow = true;
+      parent.add(o);
+      return o;
+    }
+    function cyl(r1, r2, h, m, x, y, z, parent, seg = 20) {
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+      o.position.set(x, y, z);
+      o.castShadow = true;
+      o.receiveShadow = true;
+      parent.add(o);
+      return o;
+    }
+
+    box(16, 0.4, 13, mat(0x9b6e46, 0.8), 0, -0.2, 0, scene, false);
+    for (let i = 0; i < 16; i++) {
+      const b = -5 + rnd() * 9;
+      const c1 = new THREE.Color(0xd4a373).offsetHSL(0, 0, (rnd() - 0.5) * 0.08);
+      const c2 = new THREE.Color(0xd4a373).offsetHSL(0, 0, (rnd() - 0.5) * 0.08);
+      const l1 = b + 6.5 - 0.02, l2 = 6.5 - b - 0.02;
+      box(0.96, 0.012, l1, mat(c1, 0.72, 0.05), -7.5 + i, 0.003, -6.5 + l1 / 2, scene, false);
+      box(0.96, 0.012, l2, mat(c2, 0.72, 0.05), -7.5 + i, 0.003, b + 0.02 + l2 / 2, scene, false);
+    }
+
+    const rug = box(5.6, 0.04, 7.2, mat(0xfaf3e8, 0.95), 0, 0.02, 0.2, scene, false);
+    const bandMat = mat(0xc9a77c, 0.95), lineMat = mat(0xe3cda6, 0.95);
+    [[5.6, 0.14, 0, -3.5], [5.6, 0.14, 0, 3.5], [0.14, 7.2, -2.73, 0], [0.14, 7.2, 2.73, 0]].forEach(([w, l, x, z]) => {
+      box(w, 0.045, l, bandMat, x, 0.022, 0.2 + z, scene, false);
+    });
+    [[5.0, 0.04, 0, -3.2], [5.0, 0.04, 0, 3.2], [0.04, 6.5, -2.45, 0], [0.04, 6.5, 2.45, 0]].forEach(([w, l, x, z]) => {
+      box(w, 0.048, l, lineMat, x, 0.022, 0.2 + z, scene, false);
+    });
+
+    const RUG_IMG_SRC = "rug.jpg";
+    (function paintRug() {
+      const img = new Image();
+      img.onload = () => {
+        const W = 1120, H = 1440;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d');
+        const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+        const bx = bc.getContext('2d');
+        const weave = (ctx, dark, light, k) => {
+          for (let j = 0; j < H; j += 4) for (let i = 0; i < W; i += 4) {
+            const n = rnd();
+            ctx.fillStyle = ((i + j) / 4) % 2
+              ? `rgba(${light},${(0.06 + n * 0.07) * k})`
+              : `rgba(${dark},${(0.05 + n * 0.09) * k})`;
+            ctx.fillRect(i, j, 4, 4);
+          }
+        };
+        x.fillStyle = '#faf3e8'; x.fillRect(0, 0, W, H);
+        weave(x, '110,80,50', '255,255,255', 1);
+
+        const tc = document.createElement('canvas');
+        tc.width = 28; tc.height = Math.round(28 * img.height / img.width);
+        const tg = tc.getContext('2d');
+        tg.drawImage(img, 0, 0, tc.width, tc.height);
+        const px = (cx, cy) => {
+          const d = tg.getImageData(cx, cy, 2, 2).data;
+          let r = 0, g = 0, b = 0;
+          for (let i = 0; i < 4; i++) { r += d[i * 4]; g += d[i * 4 + 1]; b += d[i * 4 + 2]; }
+          return [r / 4, g / 4, b / 4];
+        };
+        const tl = px(0, 0), tr = px(tc.width - 2, 0), bl = px(0, tc.height - 2), br = px(tc.width - 2, tc.height - 2);
+        for (let j = 0; j < H; j += 8) for (let i = 0; i < W; i += 8) {
+          const u = i / W, v = j / H;
+          const col = [0, 1, 2].map((k) => (tl[k] * (1 - u) + tr[k] * u) * (1 - v) + (bl[k] * (1 - u) + br[k] * u) * v);
+          x.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
+          x.fillRect(i, j, 8, 8);
+        }
+        const iw = 1060, ih = iw * img.height / img.width;
+        const oc = document.createElement('canvas');
+        oc.width = Math.round(iw); oc.height = Math.round(ih);
+        const og = oc.getContext('2d');
+        og.drawImage(img, 0, 0, oc.width, oc.height);
+        og.globalCompositeOperation = 'destination-out';
+        const F = 70, ow = oc.width, oh = oc.height;
+        [[0, 0, F, 0, 0, 0, F, oh], [ow, 0, ow - F, 0, ow - F, 0, F, oh],
+         [0, 0, 0, F, 0, 0, ow, F], [0, oh, 0, oh - F, 0, oh - F, ow, F]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
+          const gr = og.createLinearGradient(x0, y0, x1, y1);
+          gr.addColorStop(0, 'rgba(0,0,0,1)');
+          gr.addColorStop(1, 'rgba(0,0,0,0)');
+          og.fillStyle = gr;
+          og.fillRect(rx, ry, rw, rh);
+        });
+        x.globalAlpha = 0.97;
+        x.drawImage(oc, (W - ow) / 2, (H - oh) / 2);
+        x.globalAlpha = 1;
+
+        weave(x, '110,80,50', '255,255,255', 1.1);
+        for (let k = 0; k < 9000; k++) {
+          const px = rnd() * W, py = rnd() * H, a = rnd() * Math.PI, l = 4 + rnd() * 8;
+          x.strokeStyle = `rgba(${rnd() < 0.5 ? '120,90,60' : '255,255,255'},0.07)`;
+          x.lineWidth = 1;
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+        }
+
+        bx.fillStyle = '#808080'; bx.fillRect(0, 0, W, H);
+        weave(bx, '0,0,0', '255,255,255', 2.2);
+
+        const map = new THREE.CanvasTexture(c);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        const bump = new THREE.CanvasTexture(bc);
+        bump.anisotropy = map.anisotropy;
+        const rugArt = new THREE.Mesh(
+          new THREE.PlaneGeometry(5.6, 7.2),
+          new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.5, roughness: 0.96, metalness: 0 })
+        );
+        rugArt.rotation.x = -Math.PI / 2;
+        rugArt.position.set(0, 0.0412, 0.2);
+        rugArt.receiveShadow = true;
+        scene.add(rugArt);
+      };
+      img.src = RUG_IMG_SRC;
+    })();
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xede2d2, roughness: 0.9 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.65 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 3.2, 0.25), wallMat);
+    backWall.position.set(0, 1.6, -6.5);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.2, 13.25), wallMat);
+    leftWall.position.set(-8, 1.6, 0);
+    leftWall.receiveShadow = true;
+    scene.add(leftWall);
+
+    function wallDecor(len) {
+      const g = new THREE.Group();
+      box(len, 1.0, 0.06, mat(0xa57a55, 0.7), 0, 0.55, 0.15, g, false);
+      const grooveMat = mat(0x8a6446, 0.8);
+      for (let x = -len / 2 + 0.65; x < len / 2; x += 1.3) box(0.05, 0.78, 0.02, grooveMat, x, 0.55, 0.19, g, false);
+      box(len, 0.1, 0.1, trimMat, 0, 1.08, 0.17, g, false);
+      box(len, 0.18, 0.1, trimMat, 0, 0.09, 0.17, g, false);
+      box(len, 0.08, 0.12, trimMat, 0, 3.14, 0.17, g, false);
+      return g;
+    }
+    const backDecor = wallDecor(16);
+    backDecor.position.set(0, 0, -6.5);
+    scene.add(backDecor);
+    const leftDecor = wallDecor(13.25);
+    leftDecor.position.set(-8, 0, 0);
+    leftDecor.rotation.y = Math.PI / 2;
+    scene.add(leftDecor);
+
+    function windowAt(g, x, y, w, h) {
+      const wm = mat(0x5a3f2b, 0.6);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xfff1d0, fog: false }));
+      pane.position.set(x, y, 0.14);
+      g.add(pane);
+      box(w + 0.2, 0.1, 0.1, wm, x, y + h / 2 + 0.05, 0.17, g, false);
+      box(w + 0.2, 0.1, 0.1, wm, x, y - h / 2 - 0.05, 0.17, g, false);
+      box(0.1, h + 0.2, 0.1, wm, x - w / 2 - 0.05, y, 0.17, g, false);
+      box(0.1, h + 0.2, 0.1, wm, x + w / 2 + 0.05, y, 0.17, g, false);
+      box(0.06, h, 0.08, wm, x, y, 0.17, g, false);
+      box(w, 0.06, 0.08, wm, x, y, 0.17, g, false);
+      box(w + 0.4, 0.06, 0.28, wm, x, y - h / 2 - 0.13, 0.25, g, false);
+      const cm = mat(0xe8d5b5, 0.95);
+      box(0.35, h + 0.4, 0.12, cm, x - w / 2 - 0.35, y, 0.22, g, false);
+      box(0.35, h + 0.4, 0.12, cm, x + w / 2 + 0.35, y, 0.22, g, false);
+    }
+    windowAt(backDecor, 4.6, 1.95, 2.4, 1.5);
+    windowAt(leftDecor, -0.2, 1.95, 2.2, 1.5);
+
+    function frameArt(g, x, y, w, h, colors) {
+      box(w + 0.14, h + 0.14, 0.06, trimMat, x, y, 0.17, g, false);
+      box(w, h, 0.05, mat(0xfaf3e8, 0.9), x, y, 0.19, g, false);
+      colors.forEach((c, i) => {
+        box(w * 0.22, h * (0.35 + i * 0.18), 0.03, mat(c, 0.8), x - w * 0.28 + i * w * 0.28, y - h * 0.5 + h * (0.35 + i * 0.18) / 2 + h * 0.12, 0.22, g, false);
+      });
+    }
+    frameArt(leftDecor, 2.6, 2.25, 1.2, 0.8, [0xd97736, 0x3b7a57, 0x4a7c9b]);
+    frameArt(leftDecor, -3.0, 2.25, 1.2, 0.8, [0x7b5e7b, 0xb58938, 0xc84b31]);
+
+    const clock = cyl(0.42, 0.42, 0.06, trimMat, 0, 2.5, 0.18, backDecor, 32);
+    clock.rotation.x = Math.PI / 2;
+    const clockFace = cyl(0.36, 0.36, 0.02, mat(0xfaf3e8, 0.8), 0, 2.5, 0.22, backDecor, 32);
+    clockFace.rotation.x = Math.PI / 2;
+    box(0.03, 0.24, 0.015, legMatEarly(), 0, 2.56, 0.24, backDecor, false);
+    const minuteHand = box(0.02, 0.3, 0.015, legMatEarly(), 0.05, 2.5, 0.245, backDecor, false);
+    minuteHand.rotation.z = -1.0;
+    function legMatEarly() { return mat(0x2b211a, 0.4); }
+
+    (function bookshelf(g, x) {
+      const wm = mat(0x6f4e37, 0.65);
+      const z = 0.32;
+      box(2.2, 2.3, 0.03, mat(0x4a3525, 0.8), x, 1.15, 0.15, g, false);
+      box(0.06, 2.3, 0.36, wm, x - 1.07, 1.15, z, g);
+      box(0.06, 2.3, 0.36, wm, x + 1.07, 1.15, z, g);
+      [0.05, 0.62, 1.19, 1.76, 2.3].forEach((sy) => box(2.2, 0.06, 0.36, wm, x, sy, z, g));
+      const palette = [0xc97a57, 0x4f772d, 0x4a7c9b, 0xd9a441, 0x7b5e7b, 0xefe3cf, 0x9c3d2e, 0x3d5a80];
+      [0.08, 0.65, 1.22, 1.79].forEach((sy) => {
+        let bx = x - 0.98;
+        while (bx < x + 0.95) {
+          const w = 0.05 + rnd() * 0.07, h = 0.3 + rnd() * 0.17;
+          if (rnd() < 0.12) { bx += 0.18; continue; }
+          box(w, h, 0.24, mat(palette[Math.floor(rnd() * palette.length)], 0.8), bx + w / 2, sy + 0.03 + h / 2, z, g);
+          bx += w + 0.004;
+        }
+      });
+    })(backDecor, -5);
+
+    function createPlant(x, z, scale = 1) {
+      const group = new THREE.Group();
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42 * scale, 0.32 * scale, 0.65 * scale, 16),
+        new THREE.MeshStandardMaterial({ color: 0xc97a57, roughness: 0.85 })
+      );
+      pot.position.y = 0.325 * scale;
+      pot.castShadow = true;
+      group.add(pot);
+      cyl(0.45 * scale, 0.45 * scale, 0.07 * scale, mat(0xb8694a, 0.85), 0, 0.65 * scale, 0, group);
+      cyl(0.38 * scale, 0.38 * scale, 0.02, mat(0x3b2a1e, 1), 0, 0.68 * scale, 0, group);
+      const greens = [mat(0x4f772d, 0.7), mat(0x6a994e, 0.7), mat(0x386641, 0.7)];
+      for (let i = 0; i < 9; i++) {
+        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * scale, 1), greens[i % 3]);
+        const angle = (i / 9) * Math.PI * 2;
+        leaf.position.set(Math.cos(angle) * 0.28 * scale, (0.9 + (i % 4) * 0.26) * scale, Math.sin(angle) * 0.28 * scale);
+        leaf.scale.set(1, 1.25, 0.8);
+        leaf.rotation.y = angle;
+        leaf.castShadow = true;
+        group.add(leaf);
+      }
+      group.position.set(x, 0, z);
+      scene.add(group);
+    }
+    createPlant(-7.1, -5.6, 1.25);
+    createPlant(7.1, -5.6, 1.1);
+    createPlant(-7.1, 5.5, 1.0);
+    createPlant(7.1, 5.5, 0.9);
+
+    cyl(0.2, 0.22, 0.04, legMatEarly(), 7.0, 0.02, -4.3, scene, 16);
+    cyl(0.02, 0.02, 1.5, legMatEarly(), 7.0, 0.77, -4.3, scene, 8);
+    const floorShade = cyl(0.2, 0.3, 0.34, new THREE.MeshStandardMaterial({ color: 0xf4d9a8, emissive: 0xf4a261, emissiveIntensity: 0.5 }), 7.0, 1.65, -4.3, scene, 20);
+    floorShade.castShadow = false;
+
+    const DUST = 90;
+    const dustPos = new Float32Array(DUST * 3);
+    for (let i = 0; i < DUST; i++) {
+      dustPos[i * 3] = -7 + rnd() * 14;
+      dustPos[i * 3 + 1] = 0.4 + rnd() * 3.2;
+      dustPos[i * 3 + 2] = -6 + rnd() * 12;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfff0cf, size: 0.05, transparent: true, opacity: 0.55, depthWrite: false })));
+
+    // ==========================================
+    // 4. 建立 7 個胡桃木工位與方塊機器人
+    // ==========================================
+    const interactiveMeshes = [];
+    const botObjects = [];
+    const labelsLayer = document.getElementById('labels-layer');
+
+    const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.55 });
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x2b211a, roughness: 0.4 });
+    const bezelMat = mat(0x1b2230, 0.35);
+    const faceMat = new THREE.MeshStandardMaterial({ color: 0x12161d, emissive: 0x223044, emissiveIntensity: 0.5, roughness: 0.3 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9fbff });
+    const chairFabric = mat(0x5b4636, 0.9);
+    const chairMetal = mat(0x2b211a, 0.4, 0.3);
+
+    function screenTexture(hex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 144;
+      const x = c.getContext('2d');
+      const col = '#' + new THREE.Color(hex).getHexString();
+      x.fillStyle = '#10192b'; x.fillRect(0, 0, 256, 144);
+      x.fillStyle = col; x.fillRect(0, 0, 256, 14);
+      for (let i = 0; i < 9; i++) {
+        x.globalAlpha = 0.85;
+        x.fillStyle = i % 3 ? '#9fb4d0' : col;
+        x.fillRect(14 + (i % 2) * 16, 28 + i * 12, 40 + rnd() * 120, 6);
+      }
+      x.globalAlpha = 1;
+      for (let i = 0; i < 5; i++) {
+        const h = 14 + rnd() * 50;
+        x.fillStyle = col; x.fillRect(196 + i * 11, 128 - h, 8, h);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    staffRoster.forEach((staff) => {
+      const workstation = new THREE.Group();
+      workstation.position.set(...staff.pos);
+      workstation.rotation.y = staff.rotY;
+
+      const deskTop = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.1, 1.05, 3, 0.03), deskWoodMat);
+      deskTop.position.set(0, 0.78, 0.55);
+      deskTop.castShadow = true;
+      deskTop.receiveShadow = true;
+      workstation.add(deskTop);
+
+      [[-0.95, 0.1], [0.95, 0.1], [-0.95, 1.0], [0.95, 1.0]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.08), legMat);
+        leg.position.set(lx, 0.39, lz);
+        leg.castShadow = true;
+        workstation.add(leg);
+      });
+
+      box(0.5, 0.5, 0.85, mat(0x5a3f2b, 0.6), 0.65, 0.5, 0.55, workstation);
+      box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.6, 0.985, workstation, false);
+      box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.38, 0.985, workstation, false);
+
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.12), legMat);
+      stand.position.set(0, 0.92, 0.78);
+      workstation.add(stand);
+      cyl(0.2, 0.22, 0.03, bezelMat, 0, 0.845, 0.78, workstation, 20);
+      const monitor = new THREE.Mesh(new RoundedBoxGeometry(0.98, 0.6, 0.06, 2, 0.02), bezelMat);
+      monitor.position.set(0, 1.18, 0.75);
+      monitor.castShadow = true;
+      workstation.add(monitor);
+      const tex = screenTexture(staff.color);
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.9, 0.5),
+        new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.25 })
+      );
+      screen.position.set(0, 1.18, 0.719);
+      screen.rotation.y = Math.PI;
+      workstation.add(screen);
+
+      box(0.5, 0.025, 0.17, mat(0xe9e1d3, 0.6), 0, 0.843, 0.4, workstation);
+      box(0.07, 0.03, 0.11, mat(0xe9e1d3, 0.6), 0.45, 0.845, 0.42, workstation);
+      cyl(0.055, 0.05, 0.1, mat(0xfaf3e8, 0.6), -0.78, 0.88, 0.78, workstation, 16);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 12), mat(0xfaf3e8, 0.6));
+      handle.position.set(-0.72, 0.88, 0.78);
+      workstation.add(handle);
+      const notebook = box(0.28, 0.025, 0.2, mat(staff.color, 0.7), -0.55, 0.843, 0.45, workstation);
+      notebook.rotation.y = 0.25;
+      box(0.46, 0.012, 0.1, mat(staff.color, 0.5), 0, 0.836, 1.0, workstation, false);
+
+      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 12), legMat);
+      lampBase.position.set(0.75, 0.85, 0.75);
+      workstation.add(lampBase);
+      cyl(0.015, 0.015, 0.3, legMat, 0.75, 1.0, 0.75, workstation, 8);
+      const lampShade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.14, 0.18, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf4a261, emissive: 0xf4a261, emissiveIntensity: 0.45 })
+      );
+      lampShade.position.set(0.72, 1.12, 0.72);
+      lampShade.rotation.z = 0.25;
+      workstation.add(lampShade);
+
+      box(0.7, 0.08, 0.62, chairFabric, 0, 0.24, -0.25, workstation);
+      box(0.64, 0.58, 0.07, chairFabric, 0, 0.62, -0.58, workstation);
+      cyl(0.04, 0.04, 0.2, chairMetal, 0, 0.12, -0.25, workstation, 10);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const spoke = box(0.3, 0.03, 0.05, chairMetal, Math.cos(a) * 0.15, 0.04, -0.25 + Math.sin(a) * 0.15, workstation, false);
+        spoke.rotation.y = -a;
+        const wheel = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), legMat);
+        wheel.position.set(Math.cos(a) * 0.3, 0.035, -0.25 + Math.sin(a) * 0.3);
+        workstation.add(wheel);
+      }
+
+      const ringGeo = new THREE.RingGeometry(0.45, 0.62, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: staff.ringHex,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, 0.03, -0.25);
+      workstation.add(ring);
+
+      const botGroup = new THREE.Group();
+      botGroup.position.set(0, 0, -0.25);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: staff.color, roughness: 0.4 });
+      const darkMat = mat(new THREE.Color(staff.color).multiplyScalar(0.55), 0.5);
+      const hit = { staffId: staff.id };
+      const addB = (geo, m, x, y, z, parent = botGroup) => {
+        const o = new THREE.Mesh(geo, m);
+        o.position.set(x, y, z);
+        o.castShadow = true;
+        o.userData = hit;
+        parent.add(o);
+        interactiveMeshes.push(o);
+        return o;
+      };
+
+      addB(new RoundedBoxGeometry(0.56, 0.58, 0.42, 4, 0.08), bodyMat, 0, 0.58, 0);
+      addB(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), legMat, 0, 0.9, 0);
+      addB(new RoundedBoxGeometry(0.64, 0.52, 0.52, 4, 0.12), bodyMat, 0, 1.18, 0);
+      addB(new RoundedBoxGeometry(0.5, 0.3, 0.04, 2, 0.015), faceMat, 0, 1.18, 0.265);
+      const eyes = [-1, 1].map((s) => addB(new THREE.BoxGeometry(0.07, 0.11, 0.02), eyeMat, s * 0.1, 1.2, 0.29));
+      addB(new THREE.BoxGeometry(0.12, 0.025, 0.02), eyeMat, 0, 1.1, 0.29);
+      [-1, 1].forEach((s) => {
+        const ear = addB(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 16), darkMat, s * 0.34, 1.18, 0);
+        ear.rotation.z = Math.PI / 2;
+      });
+      addB(new RoundedBoxGeometry(0.26, 0.12, 0.02, 2, 0.01),
+        new THREE.MeshStandardMaterial({ color: staff.ringHex, emissive: staff.ringHex, emissiveIntensity: 0.7 }), 0, 0.62, 0.215);
+
+      const arms = [-1, 1].map((s) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(s * 0.37, 0.86, 0);
+        pivot.rotation.x = 0.03;
+        addB(new THREE.SphereGeometry(0.08, 12, 12), darkMat, 0, 0, 0, pivot);
+        addB(new RoundedBoxGeometry(0.1, 0.1, 0.55, 2, 0.04), bodyMat, 0, 0, 0.28, pivot);
+        addB(new THREE.SphereGeometry(0.065, 12, 12), darkMat, 0, 0, 0.58, pivot);
+        botGroup.add(pivot);
+        return pivot;
+      });
+
+      [-1, 1].forEach((s) => {
+        addB(new RoundedBoxGeometry(0.16, 0.13, 0.4, 2, 0.04), darkMat, s * 0.14, 0.35, 0.2);
+        addB(new RoundedBoxGeometry(0.13, 0.34, 0.13, 2, 0.04), darkMat, s * 0.14, 0.15, 0.4);
+        addB(new RoundedBoxGeometry(0.15, 0.07, 0.24, 2, 0.03), legMat, s * 0.14, 0.035, 0.47);
+      });
+
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 8), legMat);
+      stalk.position.set(0, 1.5, 0);
+      botGroup.add(stalk);
+      const antenna = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 12, 12),
+        new THREE.MeshStandardMaterial({ color: staff.ringHex, emissive: staff.ringHex, emissiveIntensity: 0.6 })
+      );
+      antenna.position.set(0, 1.6, 0);
+      botGroup.add(antenna);
+
+      workstation.add(botGroup);
+      scene.add(workstation);
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'bot-label';
+      labelEl.innerHTML = `<span class="status-pill" style="background:${staff.statusColor}"></span>${staff.name}`;
+      labelEl.addEventListener('click', () => openDrawer(staff.id));
+      labelsLayer.appendChild(labelEl);
+
+      botObjects.push({
+        staff,
+        botGroup,
+        ring,
+        antenna,
+        arms,
+        eyes,
+        labelEl,
+        phase: Math.random() * Math.PI * 2
+      });
+    });
+
+    // ==========================================
+    // 5. 安全門禁與 Google 生態連線控制
+    // ==========================================
+    const gate = document.getElementById('security-gate');
+    const gateUrlInput = document.getElementById('gate-url');
+    const gatePassInput = document.getElementById('gate-pass');
+
+    // 若已存過網址與密碼，自動解鎖並同步
+    if (GAS_WEB_APP_URL && OFFICE_PASSCODE) {
+      gate.classList.add('hidden');
+      fetchLiveOfficeData();
+    } else {
+      gateUrlInput.value = GAS_WEB_APP_URL;
+      gatePassInput.value = OFFICE_PASSCODE;
+    }
+
+    document.getElementById('btn-gate-unlock').onclick = async () => {
+      const url = gateUrlInput.value.trim();
+      const pass = gatePassInput.value.trim();
+      if (!url || !pass) {
+        alert('請填寫 Apps Script 網址與通行密碼');
+        return;
+      }
+      localStorage.setItem('gas_office_url', url);
+      localStorage.setItem('gas_office_pass', pass);
+      GAS_WEB_APP_URL = url;
+      OFFICE_PASSCODE = pass;
+      gate.classList.add('hidden');
+      await fetchLiveOfficeData();
+    };
+
+    document.getElementById('btn-gate-demo').onclick = () => {
+      gate.classList.add('hidden');
+    };
+
+    document.getElementById('btn-connect-api').onclick = () => {
+      gateUrlInput.value = GAS_WEB_APP_URL;
+      gatePassInput.value = OFFICE_PASSCODE;
+      gate.classList.remove('hidden');
+    };
+
+    document.getElementById('btn-sync-now').onclick = () => {
+      if (!GAS_WEB_APP_URL) {
+        gate.classList.remove('hidden');
+      } else {
+        fetchLiveOfficeData();
+      }
+    };
+
+    // ==========================================
+    // 6. 互動邏輯：點擊選取、抽屜面板、底部 Dock
+    // ==========================================
+    const drawer = document.getElementById('detail-drawer');
+    const dock = document.getElementById('roster-dock');
+    let selectedStaffId = null;
+
+    function renderDock() {
+      dock.innerHTML = '';
+      staffRoster.forEach((s) => {
+        const btn = document.createElement('button');
+        btn.className = `dock-item ${selectedStaffId === s.id ? 'active' : ''}`;
+        btn.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${s.statusColor};display:inline-block;"></span>${s.name.replace(' Bot', '')}`;
+        btn.onclick = () => openDrawer(s.id);
+        dock.appendChild(btn);
+      });
+    }
+
+    function updateBotVisualColors() {
+      botObjects.forEach((item) => {
+        item.ring.material.color.setHex(item.staff.ringHex);
+        item.antenna.material.color.setHex(item.staff.ringHex);
+        item.antenna.material.emissive.setHex(item.staff.ringHex);
+        item.labelEl.innerHTML = `<span class="status-pill" style="background:${item.staff.statusColor}"></span>${item.staff.name}`;
+      });
+    }
+
+    function openDrawer(staffId) {
+      const staff = staffRoster.find((s) => s.id === staffId);
+      if (!staff) return;
+      selectedStaffId = staffId;
+      renderDock();
+
+      document.getElementById('drawer-name').textContent = staff.name;
+      document.getElementById('drawer-role').textContent = staff.role;
+      document.getElementById('drawer-state-title').textContent = staff.stateText;
+      document.getElementById('drawer-summary').textContent = staff.summary;
+
+      const logList = document.getElementById('drawer-logs');
+      logList.innerHTML = staff.logs.map((item) => {
+        // 自動將雲端硬碟網址轉為可點擊連結
+        const linked = item.replace(/(https:\/\/[^\s）)]+)/g, '<a href="$1" target="_blank" style="color:#c87d32;font-weight:bold;">開啟 Google 文件</a>');
+        return `<li>${linked}</li>`;
+      }).join('');
+
+      const actionArea = document.getElementById('drawer-action');
+      actionArea.innerHTML = '';
+
+      if (staff.actionType === 'note' || staff.actionType === 'editorial' || staff.actionType === 'code') {
+        const input = document.createElement('textarea');
+        input.rows = 2;
+        input.placeholder = staff.actionPlaceholder;
+
+        const hint = document.createElement('div');
+        hint.className = 'hint-tag';
+        hint.textContent = staff.actionType === 'note'
+          ? '提示：開頭輸入「[日曆] 事項」可同步排進今日 Google 日曆'
+          : '提示：送出後將自動在 Google 雲端硬碟建立對應 Google 文件';
+
+        const submitBtn = document.createElement('button');
+        submitBtn.className = 'btn-primary';
+        submitBtn.textContent = staff.actionType === 'editorial' ? '派發題目並建雲端草稿' : '寫入雲端工作記憶';
+        submitBtn.onclick = async () => {
+          const val = input.value.trim();
+          if (!val) return;
+
+          if (!GAS_WEB_APP_URL) {
+            const timeStr = new Date().toTimeString().slice(0, 5);
+            staff.logs.unshift(`${timeStr} [本地展示] ${val}`);
+            input.value = '';
+            openDrawer(staff.id);
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = '正在同步至 Google 生態系...';
+          try {
+            const res = await fetch(GAS_WEB_APP_URL, {
+              method: 'POST',
+              body: JSON.stringify({
+                pass: OFFICE_PASSCODE,
+                staffId: staff.id,
+                text: val
+              })
+            });
+            const result = await res.json();
+            if (result.success) {
+              staff.logs.unshift(result.entry);
+              input.value = '';
+              if (val.startsWith('[日曆]') || val.startsWith('［日曆］')) {
+                fetchLiveOfficeData(); // 重新刷新日曆秘書狀態
+              }
+            } else {
+              alert('寫入失敗：' + (result.error || '請確認通行密碼'));
+            }
+          } catch (err) {
+            alert('網路連線異常，無法寫入雲端試算表');
+          } finally {
+            submitBtn.disabled = false;
+            openDrawer(staff.id);
+          }
+        };
+        actionArea.appendChild(input);
+        actionArea.appendChild(hint);
+        actionArea.appendChild(submitBtn);
+      } else if (staff.actionType === 'ping') {
+        const pingBtn = document.createElement('button');
+        pingBtn.className = 'btn-primary';
+        pingBtn.textContent = '立即測試網站連線';
+        pingBtn.onclick = async () => {
+          pingBtn.textContent = '探測中...';
+          const start = performance.now();
+          try {
+            await fetch('https://regular-yun.github.io/', { mode: 'no-cors' });
+            const ms = Math.round(performance.now() - start);
+            staff.logs.unshift(`${new Date().toTimeString().slice(0, 5)} 手動探測成功（延遲約 ${ms}ms）`);
+          } catch (e) {
+            staff.logs.unshift(`${new Date().toTimeString().slice(0, 5)} 探測異常，請檢查網路`);
+          }
+          openDrawer(staff.id);
+        };
+        actionArea.appendChild(pingBtn);
+      }
+
+      drawer.classList.add('open');
+    }
+
+    document.getElementById('btn-close-drawer').onclick = () => {
+      drawer.classList.remove('open');
+      selectedStaffId = null;
+      renderDock();
+    };
+
+    document.getElementById('btn-reset-cam').onclick = () => {
+      camera.position.set(11, 10.5, 12.5);
+      controls.target.set(0, 0.8, -0.5);
+    };
+
+    async function fetchLiveOfficeData() {
+      if (!GAS_WEB_APP_URL) return;
+      document.getElementById('sync-status').textContent = '正在同步 Google 試算表、日曆與 Gmail...';
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?pass=${encodeURIComponent(OFFICE_PASSCODE)}`);
+        const data = await res.json();
+        if (data && data.success && Array.isArray(data.staff)) {
+          data.staff.forEach((remote) => {
+            const local = staffRoster.find((s) => s.id === remote.id);
+            if (local) {
+              Object.keys(remote).forEach((k) => {
+                if (remote[k] !== undefined) local[k] = remote[k];
+              });
+            }
+          });
+          renderDock();
+          updateBotVisualColors();
+          if (selectedStaffId) openDrawer(selectedStaffId);
+          document.getElementById('sync-status').textContent = `已連線 Google 生態｜最後同步：${new Date().toTimeString().slice(0, 5)}`;
+        } else {
+          document.getElementById('sync-status').textContent = `驗證失敗：${data.error || '請檢查門禁密碼'}`;
+          gate.classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('sync-status').textContent = '雲端連線失敗（目前顯示本地快取）';
+      }
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes);
+      if (hits.length > 0) {
+        openDrawer(hits[0].object.userData.staffId);
+      }
+    });
+
+    renderDock();
+
+    // ==========================================
+    // 7. 動畫迴圈與 3D→2D 標籤投影
+    // ==========================================
+    const tempVec = new THREE.Vector3();
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const t = time * 0.0025;
+
+      botObjects.forEach((item) => {
+        item.botGroup.position.y = Math.sin(t + item.phase) * 0.02;
+        item.botGroup.rotation.y = Math.sin(t * 0.7 + item.phase) * 0.08;
+
+        item.arms[0].rotation.x = 0.03 + Math.sin(t * 5 + item.phase) * 0.025;
+        item.arms[1].rotation.x = 0.03 + Math.sin(t * 5 + item.phase + Math.PI) * 0.025;
+
+        const blink = ((time / 1000) + item.phase * 2) % 4 > 3.88 ? 0.1 : 1;
+        item.eyes.forEach((e) => { e.scale.y = blink; });
+
+        item.ring.material.opacity = 0.55 + Math.sin(t * 1.5 + item.phase) * 0.3;
+
+        item.botGroup.getWorldPosition(tempVec);
+        tempVec.y += 1.75;
+        tempVec.project(camera);
+
+        if (tempVec.z > 1) {
+          item.labelEl.style.display = 'none';
+        } else {
+          item.labelEl.style.display = 'block';
+          const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+          item.labelEl.style.left = `${x}px`;
+          item.labelEl.style.top = `${y}px`;
+        }
+      });
+
+      for (let i = 0; i < DUST; i++) {
+        dustPos[i * 3 + 1] += 0.0015 + (i % 5) * 0.0004;
+        dustPos[i * 3] += Math.sin(t * 0.5 + i) * 0.0008;
+        if (dustPos[i * 3 + 1] > 3.6) dustPos[i * 3 + 1] = 0.3;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate(0);
+  </script>
+</body>
+</html>
