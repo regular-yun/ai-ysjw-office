@@ -18,290 +18,38 @@
       --text-muted: #6e5d4f;
       --accent-amber: #c87d32;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Noto Sans TC', sans-serif;
-    }
-
-    body {
-      overflow: hidden;
-      background-color: var(--bg-warm);
-      color: var(--text-main);
-    }
-
-    #canvas-container {
-      width: 100vw;
-      height: 100vh;
-      display: block;
-    }
-
-    /* 頂部標題與控制列 */
-    .top-bar {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .studio-badge {
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-warm);
-      border-radius: 14px;
-      padding: 12px 18px;
-      box-shadow: 0 8px 24px rgba(74, 53, 37, 0.08);
-      pointer-events: auto;
-    }
-
-    .studio-badge h1 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--wood-dark);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      background-color: #2e9e5b;
-      border-radius: 50%;
-      box-shadow: 0 0 8px #2e9e5b;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.25); }
-    }
-
-    .studio-badge p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .controls-group {
-      display: flex;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .btn-warm {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-warm);
-      color: var(--wood-dark);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06);
-    }
-
-    .btn-warm:hover {
-      background: var(--wood-dark);
-      color: #fff;
-    }
-
-    /* 員工頭頂浮動標籤 */
-    .bot-label {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      background: rgba(45, 34, 24, 0.88);
-      color: #fcf8f2;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      white-space: nowrap;
-      pointer-events: auto;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-      transition: transform 0.15s ease, background 0.15s ease;
-      user-select: none;
-    }
-
-    .bot-label:hover {
-      background: var(--accent-amber);
-      transform: translate(-50%, -108%) scale(1.05);
-    }
-
-    .bot-label .status-pill {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 5px;
-    }
-
-    /* 底部員工快速切換列 */
-    .roster-dock {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-warm);
-      border-radius: 14px;
-      padding: 8px 12px;
-      display: flex;
-      gap: 6px;
-      max-width: 94vw;
-      overflow-x: auto;
-      box-shadow: 0 8px 24px rgba(74, 53, 37, 0.1);
-      z-index: 10;
-    }
-
-    .dock-item {
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      color: var(--text-main);
-      cursor: pointer;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .dock-item:hover, .dock-item.active {
-      background: #eadfce;
-      border-color: var(--wood-mid);
-      font-weight: 700;
-    }
-
-    /* 右側員工工作終端機抽屜 */
-    .drawer {
-      position: fixed;
-      top: 84px;
-      right: 16px;
-      bottom: 76px;
-      width: 340px;
-      max-width: calc(100vw - 32px);
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-warm);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: -8px 12px 32px rgba(74, 53, 37, 0.12);
-      transform: translateX(120%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-    }
-
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1px solid var(--border-warm);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-
-    .drawer-title h2 {
-      font-size: 1.15rem;
-      color: var(--wood-dark);
-    }
-
-    .drawer-title span {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      color: var(--text-muted);
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .status-box {
-      background: #efe6d8;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-    }
-
-    .status-box strong {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--wood-dark);
-    }
-
-    .log-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.84rem;
-      flex: 1;
-    }
-
-    .log-list li {
-      background: #fff;
-      border: 1px solid var(--border-warm);
-      border-radius: 8px;
-      padding: 9px 11px;
-      line-height: 1.45;
-    }
-
-    .action-area {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-warm);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .action-area input, .action-area textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border-warm);
-      border-radius: 8px;
-      font-size: 0.84rem;
-      background: #fff;
-    }
-
-    .btn-primary {
-      background: var(--wood-dark);
-      color: #fff;
-      border: none;
-      padding: 9px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-amber);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans TC', sans-serif; }
+    body { overflow: hidden; background-color: var(--bg-warm); color: var(--text-main); }
+    #canvas-container { width: 100vw; height: 100vh; display: block; }
+    .top-bar { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
+    .studio-badge { background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 12px 18px; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.08); pointer-events: auto; }
+    .studio-badge h1 { font-size: 1.1rem; font-weight: 700; color: var(--wood-dark); display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 9px; height: 9px; background-color: #2e9e5b; border-radius: 50%; box-shadow: 0 0 8px #2e9e5b; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
+    .studio-badge p { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+    .controls-group { display: flex; gap: 8px; pointer-events: auto; }
+    .btn-warm { background: var(--panel-bg); border: 1px solid var(--border-warm); color: var(--wood-dark); padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(74, 53, 37, 0.06); }
+    .btn-warm:hover { background: var(--wood-dark); color: #fff; }
+    .bot-label { position: absolute; transform: translate(-50%, -100%); background: rgba(45, 34, 24, 0.88); color: #fcf8f2; padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; white-space: nowrap; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); transition: transform 0.15s ease, background 0.15s ease; user-select: none; }
+    .bot-label:hover { background: var(--accent-amber); transform: translate(-50%, -108%) scale(1.05); }
+    .bot-label .status-pill { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+    .roster-dock { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-warm); border-radius: 14px; padding: 8px 12px; display: flex; gap: 6px; max-width: 94vw; overflow-x: auto; box-shadow: 0 8px 24px rgba(74, 53, 37, 0.1); z-index: 10; }
+    .dock-item { border: 1px solid transparent; background: transparent; padding: 6px 11px; border-radius: 9px; font-size: 0.8rem; color: var(--text-main); cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .dock-item:hover, .dock-item.active { background: #eadfce; border-color: var(--wood-mid); font-weight: 700; }
+    .drawer { position: fixed; top: 84px; right: 16px; bottom: 76px; width: 340px; max-width: calc(100vw - 32px); background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-warm); border-radius: 16px; padding: 20px; box-shadow: -8px 12px 32px rgba(74, 53, 37, 0.12); transform: translateX(120%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 20; display: flex; flex-direction: column; overflow-y: auto; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-warm); padding-bottom: 12px; margin-bottom: 14px; }
+    .drawer-title h2 { font-size: 1.15rem; color: var(--wood-dark); }
+    .drawer-title span { font-size: 0.8rem; color: var(--text-muted); }
+    .close-btn { background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; line-height: 1; }
+    .status-box { background: #efe6d8; border-radius: 10px; padding: 12px; margin-bottom: 14px; font-size: 0.85rem; }
+    .status-box strong { display: block; margin-bottom: 4px; color: var(--wood-dark); }
+    .log-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; flex: 1; }
+    .log-list li { background: #fff; border: 1px solid var(--border-warm); border-radius: 8px; padding: 9px 11px; line-height: 1.45; }
+    .action-area { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-warm); display: flex; flex-direction: column; gap: 8px; }
+    .action-area input, .action-area textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border-warm); border-radius: 8px; font-size: 0.84rem; background: #fff; }
+    .btn-primary { background: var(--wood-dark); color: #fff; border: none; padding: 9px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-amber); }
   </style>
 
   <script type="importmap">
@@ -350,6 +98,7 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
     // ==========================================
     // 1. 7 位 AI 員工設定檔（未來由 Apps Script 覆寫）
@@ -362,8 +111,8 @@
         id: 'fitness',
         name: '體能教練 Bot',
         role: '健身課表與巨量營養追蹤',
-        color: 0xd97736, // 暖橘
-        statusColor: '#2e9e5b', // 綠燈
+        color: 0xd97736,
+        statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
         stateText: '監控中｜今日重訓與營養目標',
         summary: '今日目標：蛋白質 140g、鎂與維生素 C 補充提醒。建議安排背肌與二頭肌訓練（滑輪下拉＋錘式彎舉）。',
@@ -381,7 +130,7 @@
         id: 'school',
         name: '學業助教 Bot',
         role: '大仁藥學系課業與競賽進度',
-        color: 0x3b7a57, // 森林綠
+        color: 0x3b7a57,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
         stateText: '整理中｜微生物與免疫學講義彙整',
@@ -400,8 +149,8 @@
         id: 'editorial',
         name: '社論主筆 Bot',
         role: '時事觀點與深度文章草稿生成',
-        color: 0x7b5e7b, // 莫蘭迪紫
-        statusColor: '#d9822b', // 琥珀黃
+        color: 0x7b5e7b,
+        statusColor: '#d9822b',
         ringHex: 0xd9822b,
         stateText: '撰稿中｜社區藥局與 AI 長照整合專題',
         summary: '正在根據「社區藥局跨域整合聽力照護」架構撰寫 1,200 字深度評論草稿。',
@@ -419,7 +168,7 @@
         id: 'calendar',
         name: '行程秘書 Bot',
         role: 'Google 行事曆同步與提醒',
-        color: 0x4a7c9b, // 靜謐藍
+        color: 0x4a7c9b,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
         stateText: '已同步｜今日共 3 項排程',
@@ -437,8 +186,8 @@
         id: 'gmail',
         name: '郵件管家 Bot',
         role: 'Gmail 未讀信件過濾與通知',
-        color: 0xc84b31, // 磚紅
-        statusColor: '#e03e3e', // 紅燈警示
+        color: 0xc84b31,
+        statusColor: '#e03e3e',
         ringHex: 0xe03e3e,
         stateText: '需注意｜偵測到 2 封未讀重要信件',
         summary: '已自動過濾廣告信，篩選出 2 封與家教媒合及校務通知相關的未讀郵件。',
@@ -455,7 +204,7 @@
         id: 'ops',
         name: '維運工程師 Bot',
         role: 'GitHub Pages 網站健康度監控',
-        color: 0x5c6b73, // 岩灰
+        color: 0x5c6b73,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
         stateText: '全線正常｜HTTP 200 OK (142ms)',
@@ -473,7 +222,7 @@
         id: 'coder',
         name: '程式架構師 Bot',
         role: '全端開發與 Python / JS 輔助',
-        color: 0xb58938, // 暖金
+        color: 0xb58938,
         statusColor: '#2e9e5b',
         ringHex: 0x2e9e5b,
         stateText: '待命中｜準備好協助編寫與除錯',
@@ -518,11 +267,11 @@
     controls.maxDistance = 24;
     controls.target.set(0, 0.8, -0.5);
 
-    // 溫暖工作室燈光
-    const ambientLight = new THREE.AmbientLight(0xfff5e4, 1.35);
-    scene.add(ambientLight);
+    // 燈光：暖色環境光＋半球光（天花板暖、地面反光）＋日光＋窗邊補光
+    scene.add(new THREE.AmbientLight(0xfff5e4, 0.8));
+    scene.add(new THREE.HemisphereLight(0xfff1dc, 0xc9a27a, 0.9));
 
-    const sunLight = new THREE.DirectionalLight(0xffe6c2, 1.8);
+    const sunLight = new THREE.DirectionalLight(0xffe6c2, 1.9);
     sunLight.position.set(9, 14, 8);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
@@ -535,60 +284,242 @@
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
     sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.02;
     scene.add(sunLight);
 
-    // ==========================================
-    // 3. 打造木質地板、地毯、植栽與辦公桌
-    // ==========================================
-    // 暖橡木地板
-    const floorGeo = new THREE.BoxGeometry(16, 0.4, 13);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xd4a373,
-      roughness: 0.72,
-      metalness: 0.05
+    [[4.6, 2.2, -5.6], [-7.0, 2.2, 0.2]].forEach(([x, y, z]) => {
+      const p = new THREE.PointLight(0xffe9c8, 9, 9, 2);
+      p.position.set(x, y, z);
+      scene.add(p);
     });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.position.y = -0.2;
-    floor.receiveShadow = true;
-    scene.add(floor);
 
-    // 地板木紋裝飾線條
-    const plankMat = new THREE.MeshStandardMaterial({ color: 0xbc8a5f, roughness: 0.8 });
-    for (let x = -7.5; x <= 7.5; x += 1.5) {
-      const line = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, 13), plankMat);
-      line.position.set(x, 0.005, 0);
-      line.receiveShadow = true;
-      scene.add(line);
+    // ==========================================
+    // 3. 打造木質地板、牆面、窗景、書櫃與擺設
+    // ==========================================
+    const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    const mat = (c, r = 0.6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+    function box(w, h, dp, m, x, y, z, parent, shadow = true) {
+      const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, dp), m);
+      o.position.set(x, y, z);
+      o.castShadow = shadow;
+      o.receiveShadow = true;
+      parent.add(o);
+      return o;
+    }
+    function cyl(r1, r2, h, m, x, y, z, parent, seg = 20) {
+      const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m);
+      o.position.set(x, y, z);
+      o.castShadow = true;
+      o.receiveShadow = true;
+      parent.add(o);
+      return o;
     }
 
-    // 中央米白編織地毯
-    const rugGeo = new THREE.BoxGeometry(5.6, 0.04, 7.2);
-    const rugMat = new THREE.MeshStandardMaterial({ color: 0xfaf3e8, roughness: 0.95 });
-    const rug = new THREE.Mesh(rugGeo, rugMat);
-    rug.position.set(0, 0.02, 0.2);
-    rug.receiveShadow = true;
-    scene.add(rug);
+    // 地板：深色底＋長短不一、色澤微異的木條
+    box(16, 0.4, 13, mat(0x9b6e46, 0.8), 0, -0.2, 0, scene, false);
+    for (let i = 0; i < 16; i++) {
+      const b = -5 + rnd() * 9;
+      const c1 = new THREE.Color(0xd4a373).offsetHSL(0, 0, (rnd() - 0.5) * 0.08);
+      const c2 = new THREE.Color(0xd4a373).offsetHSL(0, 0, (rnd() - 0.5) * 0.08);
+      const l1 = b + 6.5 - 0.02, l2 = 6.5 - b - 0.02;
+      box(0.96, 0.012, l1, mat(c1, 0.72, 0.05), -7.5 + i, 0.003, -6.5 + l1 / 2, scene, false);
+      box(0.96, 0.012, l2, mat(c2, 0.72, 0.05), -7.5 + i, 0.003, b + 0.02 + l2 / 2, scene, false);
+    }
 
-    // 牆面（L型半高木質與奶油白牆）
+    // 中央米白編織地毯＋雙層滾邊
+    const rug = box(5.6, 0.04, 7.2, mat(0xfaf3e8, 0.95), 0, 0.02, 0.2, scene, false);
+    const bandMat = mat(0xc9a77c, 0.95), lineMat = mat(0xe3cda6, 0.95);
+    [[5.6, 0.14, 0, -3.5], [5.6, 0.14, 0, 3.5], [0.14, 7.2, -2.73, 0], [0.14, 7.2, 2.73, 0]].forEach(([w, l, x, z]) => {
+      box(w, 0.045, l, bandMat, x, 0.022, 0.2 + z, scene, false);
+    });
+    [[5.0, 0.04, 0, -3.2], [5.0, 0.04, 0, 3.2], [0.04, 6.5, -2.45, 0], [0.04, 6.5, 2.45, 0]].forEach(([w, l, x, z]) => {
+      box(w, 0.048, l, lineMat, x, 0.022, 0.2 + z, scene, false);
+    });
+
+    // 地毯主視覺：把圖片「織」進地毯，保留編織紋理與凹凸感
+    const RUG_IMG_SRC = "rug.jpg"; // 與本 HTML 放在同一個資料夾的地毯圖片
+    (function paintRug() {
+      const img = new Image();
+      img.onload = () => {
+        const W = 1120, H = 1440;
+        const c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d');
+        const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+        const bx = bc.getContext('2d');
+        // 編織格紋：交錯明暗的小方塊＋隨機深淺
+        const weave = (ctx, dark, light, k) => {
+          for (let j = 0; j < H; j += 4) for (let i = 0; i < W; i += 4) {
+            const n = rnd();
+            ctx.fillStyle = ((i + j) / 4) % 2
+              ? `rgba(${light},${(0.06 + n * 0.07) * k})`
+              : `rgba(${dark},${(0.05 + n * 0.09) * k})`;
+            ctx.fillRect(i, j, 4, 4);
+          }
+        };
+        x.fillStyle = '#faf3e8'; x.fillRect(0, 0, W, H);
+        weave(x, '110,80,50', '255,255,255', 1);
+
+        // 圖片再轉 180 度（正向朝前），並以圖片自身四角的底色漸層鋪滿整張地毯
+        const tc = document.createElement('canvas');
+        tc.width = 28; tc.height = Math.round(28 * img.height / img.width);
+        const tg = tc.getContext('2d');
+        tg.drawImage(img, 0, 0, tc.width, tc.height);
+        const px = (cx, cy) => {
+          const d = tg.getImageData(cx, cy, 2, 2).data;
+          let r = 0, g = 0, b = 0;
+          for (let i = 0; i < 4; i++) { r += d[i * 4]; g += d[i * 4 + 1]; b += d[i * 4 + 2]; }
+          return [r / 4, g / 4, b / 4];
+        };
+        const tl = px(0, 0), tr = px(tc.width - 2, 0), bl = px(0, tc.height - 2), br = px(tc.width - 2, tc.height - 2);
+        for (let j = 0; j < H; j += 8) for (let i = 0; i < W; i += 8) {
+          const u = i / W, v = j / H;
+          const col = [0, 1, 2].map((k) => (tl[k] * (1 - u) + tr[k] * u) * (1 - v) + (bl[k] * (1 - u) + br[k] * u) * v);
+          x.fillStyle = `rgb(${col[0] | 0},${col[1] | 0},${col[2] | 0})`;
+          x.fillRect(i, j, 8, 8);
+        }
+        // 主圖完整保留（不裁切），四邊羽化後融入底色
+        const iw = 1060, ih = iw * img.height / img.width;
+        const oc = document.createElement('canvas');
+        oc.width = Math.round(iw); oc.height = Math.round(ih);
+        const og = oc.getContext('2d');
+        og.drawImage(img, 0, 0, oc.width, oc.height);
+        og.globalCompositeOperation = 'destination-out';
+        const F = 70, ow = oc.width, oh = oc.height;
+        [[0, 0, F, 0, 0, 0, F, oh], [ow, 0, ow - F, 0, ow - F, 0, F, oh],
+         [0, 0, 0, F, 0, 0, ow, F], [0, oh, 0, oh - F, 0, oh - F, ow, F]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
+          const gr = og.createLinearGradient(x0, y0, x1, y1);
+          gr.addColorStop(0, 'rgba(0,0,0,1)');
+          gr.addColorStop(1, 'rgba(0,0,0,0)');
+          og.fillStyle = gr;
+          og.fillRect(rx, ry, rw, rh);
+        });
+        x.globalAlpha = 0.97;
+        x.drawImage(oc, (W - ow) / 2, (H - oh) / 2);
+        x.globalAlpha = 1;
+
+        // 圖片上再蓋一層織紋與細毛，讓它看起來是織在地毯上
+        weave(x, '110,80,50', '255,255,255', 1.1);
+        for (let k = 0; k < 9000; k++) {
+          const px = rnd() * W, py = rnd() * H, a = rnd() * Math.PI, l = 4 + rnd() * 8;
+          x.strokeStyle = `rgba(${rnd() < 0.5 ? '120,90,60' : '255,255,255'},0.07)`;
+          x.lineWidth = 1;
+          x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+        }
+
+        // 凹凸貼圖：只有織紋，讓光線掠過時有毛料質感
+        bx.fillStyle = '#808080'; bx.fillRect(0, 0, W, H);
+        weave(bx, '0,0,0', '255,255,255', 2.2);
+
+        const map = new THREE.CanvasTexture(c);
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        const bump = new THREE.CanvasTexture(bc);
+        bump.anisotropy = map.anisotropy;
+        const rugArt = new THREE.Mesh(
+          new THREE.PlaneGeometry(5.6, 7.2),
+          new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.5, roughness: 0.96, metalness: 0 })
+        );
+        rugArt.rotation.x = -Math.PI / 2;
+        rugArt.position.set(0, 0.0412, 0.2);
+        rugArt.receiveShadow = true;
+        scene.add(rugArt);
+      };
+      img.src = RUG_IMG_SRC;
+    })();
+
+    // 牆面（保留原本兩面牆）
     const wallMat = new THREE.MeshStandardMaterial({ color: 0xede2d2, roughness: 0.9 });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.65 });
-
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 3.2, 0.25), wallMat);
     backWall.position.set(0, 1.6, -6.5);
     backWall.receiveShadow = true;
     scene.add(backWall);
-
     const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 3.2, 13.25), wallMat);
     leftWall.position.set(-8, 1.6, 0);
     leftWall.receiveShadow = true;
     scene.add(leftWall);
 
-    // 牆面木質腰線
-    const backTrim = new THREE.Mesh(new THREE.BoxGeometry(16.1, 0.15, 0.3), trimMat);
-    backTrim.position.set(0, 1.1, -6.5);
-    scene.add(backTrim);
+    // 牆裙護板、腰線、踢腳板與頂部線板
+    function wallDecor(len) {
+      const g = new THREE.Group();
+      box(len, 1.0, 0.06, mat(0xa57a55, 0.7), 0, 0.55, 0.15, g, false);
+      const grooveMat = mat(0x8a6446, 0.8);
+      for (let x = -len / 2 + 0.65; x < len / 2; x += 1.3) box(0.05, 0.78, 0.02, grooveMat, x, 0.55, 0.19, g, false);
+      box(len, 0.1, 0.1, trimMat, 0, 1.08, 0.17, g, false);
+      box(len, 0.18, 0.1, trimMat, 0, 0.09, 0.17, g, false);
+      box(len, 0.08, 0.12, trimMat, 0, 3.14, 0.17, g, false);
+      return g;
+    }
+    const backDecor = wallDecor(16);
+    backDecor.position.set(0, 0, -6.5);
+    scene.add(backDecor);
+    const leftDecor = wallDecor(13.25);
+    leftDecor.position.set(-8, 0, 0);
+    leftDecor.rotation.y = Math.PI / 2;
+    scene.add(leftDecor);
 
-    // 角落室內大植栽（琴葉榕風格）
+    // 窗戶：木框、十字窗格、窗台與兩側窗簾
+    function windowAt(g, x, y, w, h) {
+      const wm = mat(0x5a3f2b, 0.6);
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: 0xfff1d0, fog: false }));
+      pane.position.set(x, y, 0.14);
+      g.add(pane);
+      box(w + 0.2, 0.1, 0.1, wm, x, y + h / 2 + 0.05, 0.17, g, false);
+      box(w + 0.2, 0.1, 0.1, wm, x, y - h / 2 - 0.05, 0.17, g, false);
+      box(0.1, h + 0.2, 0.1, wm, x - w / 2 - 0.05, y, 0.17, g, false);
+      box(0.1, h + 0.2, 0.1, wm, x + w / 2 + 0.05, y, 0.17, g, false);
+      box(0.06, h, 0.08, wm, x, y, 0.17, g, false);
+      box(w, 0.06, 0.08, wm, x, y, 0.17, g, false);
+      box(w + 0.4, 0.06, 0.28, wm, x, y - h / 2 - 0.13, 0.25, g, false);
+      const cm = mat(0xe8d5b5, 0.95);
+      box(0.35, h + 0.4, 0.12, cm, x - w / 2 - 0.35, y, 0.22, g, false);
+      box(0.35, h + 0.4, 0.12, cm, x + w / 2 + 0.35, y, 0.22, g, false);
+    }
+    windowAt(backDecor, 4.6, 1.95, 2.4, 1.5);
+    windowAt(leftDecor, -0.2, 1.95, 2.2, 1.5);
+
+    // 掛畫（抽象色塊，無文字）
+    function frameArt(g, x, y, w, h, colors) {
+      box(w + 0.14, h + 0.14, 0.06, trimMat, x, y, 0.17, g, false);
+      box(w, h, 0.05, mat(0xfaf3e8, 0.9), x, y, 0.19, g, false);
+      colors.forEach((c, i) => {
+        box(w * 0.22, h * (0.35 + i * 0.18), 0.03, mat(c, 0.8), x - w * 0.28 + i * w * 0.28, y - h * 0.5 + h * (0.35 + i * 0.18) / 2 + h * 0.12, 0.22, g, false);
+      });
+    }
+    frameArt(leftDecor, 2.6, 2.25, 1.2, 0.8, [0xd97736, 0x3b7a57, 0x4a7c9b]);
+    frameArt(leftDecor, -3.0, 2.25, 1.2, 0.8, [0x7b5e7b, 0xb58938, 0xc84b31]);
+
+    // 牆鐘
+    const clock = cyl(0.42, 0.42, 0.06, trimMat, 0, 2.5, 0.18, backDecor, 32);
+    clock.rotation.x = Math.PI / 2;
+    const clockFace = cyl(0.36, 0.36, 0.02, mat(0xfaf3e8, 0.8), 0, 2.5, 0.22, backDecor, 32);
+    clockFace.rotation.x = Math.PI / 2;
+    box(0.03, 0.24, 0.015, legMatEarly(), 0, 2.56, 0.24, backDecor, false);
+    const minuteHand = box(0.02, 0.3, 0.015, legMatEarly(), 0.05, 2.5, 0.245, backDecor, false);
+    minuteHand.rotation.z = -1.0;
+    function legMatEarly() { return mat(0x2b211a, 0.4); }
+
+    // 書櫃（後牆左側）
+    (function bookshelf(g, x) {
+      const wm = mat(0x6f4e37, 0.65);
+      const z = 0.32;
+      box(2.2, 2.3, 0.03, mat(0x4a3525, 0.8), x, 1.15, 0.15, g, false);
+      box(0.06, 2.3, 0.36, wm, x - 1.07, 1.15, z, g);
+      box(0.06, 2.3, 0.36, wm, x + 1.07, 1.15, z, g);
+      [0.05, 0.62, 1.19, 1.76, 2.3].forEach((sy) => box(2.2, 0.06, 0.36, wm, x, sy, z, g));
+      const palette = [0xc97a57, 0x4f772d, 0x4a7c9b, 0xd9a441, 0x7b5e7b, 0xefe3cf, 0x9c3d2e, 0x3d5a80];
+      [0.08, 0.65, 1.22, 1.79].forEach((sy, row) => {
+        let bx = x - 0.98;
+        while (bx < x + 0.95) {
+          const w = 0.05 + rnd() * 0.07, h = 0.3 + rnd() * 0.17;
+          if (rnd() < 0.12) { bx += 0.18; continue; }
+          box(w, h, 0.24, mat(palette[Math.floor(rnd() * palette.length)], 0.8), bx + w / 2, sy + 0.03 + h / 2, z, g);
+          bx += w + 0.004;
+        }
+      });
+    })(backDecor, -5);
+
+    // 角落室內大植栽
     function createPlant(x, z, scale = 1) {
       const group = new THREE.Group();
       const pot = new THREE.Mesh(
@@ -598,16 +529,15 @@
       pot.position.y = 0.325 * scale;
       pot.castShadow = true;
       group.add(pot);
-
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f772d, roughness: 0.7 });
-      for (let i = 0; i < 6; i++) {
-        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 * scale, 1), leafMat);
-        const angle = (i / 6) * Math.PI * 2;
-        leaf.position.set(
-          Math.cos(angle) * 0.25 * scale,
-          (0.85 + (i % 3) * 0.28) * scale,
-          Math.sin(angle) * 0.25 * scale
-        );
+      const rim = cyl(0.45 * scale, 0.45 * scale, 0.07 * scale, mat(0xb8694a, 0.85), 0, 0.65 * scale, 0, group);
+      const soil = cyl(0.38 * scale, 0.38 * scale, 0.02, mat(0x3b2a1e, 1), 0, 0.68 * scale, 0, group);
+      const greens = [mat(0x4f772d, 0.7), mat(0x6a994e, 0.7), mat(0x386641, 0.7)];
+      for (let i = 0; i < 9; i++) {
+        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * scale, 1), greens[i % 3]);
+        const angle = (i / 9) * Math.PI * 2;
+        leaf.position.set(Math.cos(angle) * 0.28 * scale, (0.9 + (i % 4) * 0.26) * scale, Math.sin(angle) * 0.28 * scale);
+        leaf.scale.set(1, 1.25, 0.8);
+        leaf.rotation.y = angle;
         leaf.castShadow = true;
         group.add(leaf);
       }
@@ -617,6 +547,25 @@
     createPlant(-7.1, -5.6, 1.25);
     createPlant(7.1, -5.6, 1.1);
     createPlant(-7.1, 5.5, 1.0);
+    createPlant(7.1, 5.5, 0.9);
+
+    // 落地燈（右側）
+    cyl(0.2, 0.22, 0.04, legMatEarly(), 7.0, 0.02, -4.3, scene, 16);
+    cyl(0.02, 0.02, 1.5, legMatEarly(), 7.0, 0.77, -4.3, scene, 8);
+    const floorShade = cyl(0.2, 0.3, 0.34, new THREE.MeshStandardMaterial({ color: 0xf4d9a8, emissive: 0xf4a261, emissiveIntensity: 0.5 }), 7.0, 1.65, -4.3, scene, 20);
+    floorShade.castShadow = false;
+
+    // 空中飄浮的細小塵粒（陽光感）
+    const DUST = 90;
+    const dustPos = new Float32Array(DUST * 3);
+    for (let i = 0; i < DUST; i++) {
+      dustPos[i * 3] = -7 + rnd() * 14;
+      dustPos[i * 3 + 1] = 0.4 + rnd() * 3.2;
+      dustPos[i * 3 + 2] = -6 + rnd() * 12;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xfff0cf, size: 0.05, transparent: true, opacity: 0.55, depthWrite: false })));
 
     // ==========================================
     // 4. 建立 7 個胡桃木工位與方塊機器人
@@ -627,20 +576,42 @@
 
     const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.55 });
     const legMat = new THREE.MeshStandardMaterial({ color: 0x2b211a, roughness: 0.4 });
-    const screenMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.25,
-      roughness: 0.2
-    });
+    const bezelMat = mat(0x1b2230, 0.35);
+    const faceMat = new THREE.MeshStandardMaterial({ color: 0x12161d, emissive: 0x223044, emissiveIntensity: 0.5, roughness: 0.3 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9fbff });
+    const chairFabric = mat(0x5b4636, 0.9);
+    const chairMetal = mat(0x2b211a, 0.4, 0.3);
+
+    // 螢幕畫面：以彩色線條模擬介面（不含文字）
+    function screenTexture(hex) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 144;
+      const x = c.getContext('2d');
+      const col = '#' + new THREE.Color(hex).getHexString();
+      x.fillStyle = '#10192b'; x.fillRect(0, 0, 256, 144);
+      x.fillStyle = col; x.fillRect(0, 0, 256, 14);
+      for (let i = 0; i < 9; i++) {
+        x.globalAlpha = 0.85;
+        x.fillStyle = i % 3 ? '#9fb4d0' : col;
+        x.fillRect(14 + (i % 2) * 16, 28 + i * 12, 40 + rnd() * 120, 6);
+      }
+      x.globalAlpha = 1;
+      for (let i = 0; i < 5; i++) {
+        const h = 14 + rnd() * 50;
+        x.fillStyle = col; x.fillRect(196 + i * 11, 128 - h, 8, h);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
 
     staffRoster.forEach((staff) => {
       const workstation = new THREE.Group();
       workstation.position.set(...staff.pos);
       workstation.rotation.y = staff.rotY;
 
-      // 辦公桌面
-      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 1.05), deskWoodMat);
+      // 辦公桌面（圓角）
+      const deskTop = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.1, 1.05, 3, 0.03), deskWoodMat);
       deskTop.position.set(0, 0.78, 0.55);
       deskTop.castShadow = true;
       deskTop.receiveShadow = true;
@@ -654,21 +625,45 @@
         workstation.add(leg);
       });
 
-      // 電腦螢幕與底座
+      // 側邊抽屜櫃與把手
+      box(0.5, 0.5, 0.85, mat(0x5a3f2b, 0.6), 0.65, 0.5, 0.55, workstation);
+      box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.6, 0.985, workstation, false);
+      box(0.16, 0.03, 0.02, mat(0xd9a441, 0.3, 0.6), 0.65, 0.38, 0.985, workstation, false);
+
+      // 電腦螢幕：機身＋面向員工的畫面
       const stand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.12), legMat);
       stand.position.set(0, 0.92, 0.78);
       workstation.add(stand);
-
-      const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 0.06), screenMat);
+      cyl(0.2, 0.22, 0.03, bezelMat, 0, 0.845, 0.78, workstation, 20);
+      const monitor = new THREE.Mesh(new RoundedBoxGeometry(0.98, 0.6, 0.06, 2, 0.02), bezelMat);
       monitor.position.set(0, 1.18, 0.75);
       monitor.castShadow = true;
       workstation.add(monitor);
+      const tex = screenTexture(staff.color);
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.9, 0.5),
+        new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.25 })
+      );
+      screen.position.set(0, 1.18, 0.719);
+      screen.rotation.y = Math.PI;
+      workstation.add(screen);
 
-      // 暖黃小檯燈
+      // 鍵盤、滑鼠、馬克杯、筆記本、桌牌
+      box(0.5, 0.025, 0.17, mat(0xe9e1d3, 0.6), 0, 0.843, 0.4, workstation);
+      box(0.07, 0.03, 0.11, mat(0xe9e1d3, 0.6), 0.45, 0.845, 0.42, workstation);
+      cyl(0.055, 0.05, 0.1, mat(0xfaf3e8, 0.6), -0.78, 0.88, 0.78, workstation, 16);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.01, 8, 12), mat(0xfaf3e8, 0.6));
+      handle.position.set(-0.72, 0.88, 0.78);
+      workstation.add(handle);
+      const notebook = box(0.28, 0.025, 0.2, mat(staff.color, 0.7), -0.55, 0.843, 0.45, workstation);
+      notebook.rotation.y = 0.25;
+      box(0.46, 0.012, 0.1, mat(staff.color, 0.5), 0, 0.836, 1.0, workstation, false);
+
+      // 暖黃小檯燈（加上燈臂）
       const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 12), legMat);
       lampBase.position.set(0.75, 0.85, 0.75);
       workstation.add(lampBase);
-
+      cyl(0.015, 0.015, 0.3, legMat, 0.75, 1.0, 0.75, workstation, 8);
       const lampShade = new THREE.Mesh(
         new THREE.ConeGeometry(0.14, 0.18, 12),
         new THREE.MeshStandardMaterial({ color: 0xf4a261, emissive: 0xf4a261, emissiveIntensity: 0.45 })
@@ -676,6 +671,19 @@
       lampShade.position.set(0.72, 1.12, 0.72);
       lampShade.rotation.z = 0.25;
       workstation.add(lampShade);
+
+      // 辦公椅：椅墊、靠背、升降桿、五爪腳與輪子
+      box(0.7, 0.08, 0.62, chairFabric, 0, 0.24, -0.25, workstation);
+      box(0.64, 0.58, 0.07, chairFabric, 0, 0.62, -0.58, workstation);
+      cyl(0.04, 0.04, 0.2, chairMetal, 0, 0.12, -0.25, workstation, 10);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const spoke = box(0.3, 0.03, 0.05, chairMetal, Math.cos(a) * 0.15, 0.04, -0.25 + Math.sin(a) * 0.15, workstation, false);
+        spoke.rotation.y = -a;
+        const wheel = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), legMat);
+        wheel.position.set(Math.cos(a) * 0.3, 0.035, -0.25 + Math.sin(a) * 0.3);
+        workstation.add(wheel);
+      }
 
       // 狀態光圈（腳下）
       const ringGeo = new THREE.RingGeometry(0.45, 0.62, 32);
@@ -690,39 +698,63 @@
       ring.position.set(0, 0.03, -0.25);
       workstation.add(ring);
 
-      // 機器人角色本體
+      // 機器人角色本體（圓角機身、螢幕臉、雙臂、坐姿雙腿）
       const botGroup = new THREE.Group();
       botGroup.position.set(0, 0, -0.25);
-
       const bodyMat = new THREE.MeshStandardMaterial({ color: staff.color, roughness: 0.4 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.42), bodyMat);
-      body.position.y = 0.58;
-      body.castShadow = true;
-      body.userData = { staffId: staff.id };
-      botGroup.add(body);
-      interactiveMeshes.push(body);
+      const darkMat = mat(new THREE.Color(staff.color).multiplyScalar(0.55), 0.5);
+      const hit = { staffId: staff.id };
+      const addB = (geo, m, x, y, z, parent = botGroup) => {
+        const o = new THREE.Mesh(geo, m);
+        o.position.set(x, y, z);
+        o.castShadow = true;
+        o.userData = hit;
+        parent.add(o);
+        interactiveMeshes.push(o);
+        return o;
+      };
 
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.5), bodyMat);
-      head.position.y = 1.18;
-      head.castShadow = true;
-      head.userData = { staffId: staff.id };
-      botGroup.add(head);
-      interactiveMeshes.push(head);
+      addB(new RoundedBoxGeometry(0.56, 0.58, 0.42, 4, 0.08), bodyMat, 0, 0.58, 0);
+      addB(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), legMat, 0, 0.9, 0);
+      addB(new RoundedBoxGeometry(0.64, 0.52, 0.52, 4, 0.12), bodyMat, 0, 1.18, 0);
+      addB(new RoundedBoxGeometry(0.5, 0.3, 0.04, 2, 0.015), faceMat, 0, 1.18, 0.265);
+      const eyes = [-1, 1].map((s) => addB(new THREE.BoxGeometry(0.07, 0.11, 0.02), eyeMat, s * 0.1, 1.2, 0.29));
+      addB(new THREE.BoxGeometry(0.12, 0.025, 0.02), eyeMat, 0, 1.1, 0.29);
+      [-1, 1].forEach((s) => {
+        const ear = addB(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 16), darkMat, s * 0.34, 1.18, 0);
+        ear.rotation.z = Math.PI / 2;
+      });
+      addB(new RoundedBoxGeometry(0.26, 0.12, 0.02, 2, 0.01),
+        new THREE.MeshStandardMaterial({ color: staff.ringHex, emissive: staff.ringHex, emissiveIntensity: 0.7 }), 0, 0.62, 0.215);
 
-      // 發光螢幕臉部
-      const face = new THREE.Mesh(
-        new THREE.BoxGeometry(0.48, 0.28, 0.04),
-        new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: 0xffe8c2, emissiveIntensity: 0.35 })
-      );
-      face.position.set(0, 1.18, 0.25);
-      botGroup.add(face);
+      // 雙臂（以肩為軸，可小幅擺動模擬打字）
+      const arms = [-1, 1].map((s) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(s * 0.37, 0.86, 0);
+        pivot.rotation.x = 0.03;
+        addB(new THREE.SphereGeometry(0.08, 12, 12), darkMat, 0, 0, 0, pivot);
+        addB(new RoundedBoxGeometry(0.1, 0.1, 0.55, 2, 0.04), bodyMat, 0, 0, 0.28, pivot);
+        addB(new THREE.SphereGeometry(0.065, 12, 12), darkMat, 0, 0, 0.58, pivot);
+        botGroup.add(pivot);
+        return pivot;
+      });
+
+      // 坐姿雙腿
+      [-1, 1].forEach((s) => {
+        addB(new RoundedBoxGeometry(0.16, 0.13, 0.4, 2, 0.04), darkMat, s * 0.14, 0.35, 0.2);
+        addB(new RoundedBoxGeometry(0.13, 0.34, 0.13, 2, 0.04), darkMat, s * 0.14, 0.15, 0.4);
+        addB(new RoundedBoxGeometry(0.15, 0.07, 0.24, 2, 0.03), legMat, s * 0.14, 0.035, 0.47);
+      });
 
       // 頭頂天線
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 8), legMat);
+      stalk.position.set(0, 1.5, 0);
+      botGroup.add(stalk);
       const antenna = new THREE.Mesh(
         new THREE.SphereGeometry(0.08, 12, 12),
         new THREE.MeshStandardMaterial({ color: staff.ringHex, emissive: staff.ringHex, emissiveIntensity: 0.6 })
       );
-      antenna.position.set(0, 1.54, 0);
+      antenna.position.set(0, 1.6, 0);
       botGroup.add(antenna);
 
       workstation.add(botGroup);
@@ -740,6 +772,8 @@
         botGroup,
         ring,
         antenna,
+        arms,
+        eyes,
         labelEl,
         phase: Math.random() * Math.PI * 2
       });
@@ -788,7 +822,7 @@
         const submitBtn = document.createElement('button');
         submitBtn.className = 'btn-primary';
         submitBtn.textContent = staff.actionType === 'editorial' ? '派發題目給主筆' : '寫入工作紀錄';
-       submitBtn.onclick = async () => {
+        submitBtn.onclick = async () => {
           const val = input.value.trim();
           if (!val) return;
 
@@ -908,7 +942,7 @@
 
     renderer.domElement.addEventListener('pointerup', (e) => {
       const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 6) return; // 拖曳旋轉時不觸發點擊
+      if (dist > 6) return;
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
@@ -931,9 +965,17 @@
       const t = time * 0.0025;
 
       botObjects.forEach((item) => {
-        // 小機器人工作呼吸起伏與微幅擺動
-        item.botGroup.position.y = Math.sin(t + item.phase) * 0.04;
+        // 呼吸起伏與微幅擺動（坐姿，幅度略小）
+        item.botGroup.position.y = Math.sin(t + item.phase) * 0.02;
         item.botGroup.rotation.y = Math.sin(t * 0.7 + item.phase) * 0.08;
+
+        // 雙臂交替小幅打字動作
+        item.arms[0].rotation.x = 0.03 + Math.sin(t * 5 + item.phase) * 0.025;
+        item.arms[1].rotation.x = 0.03 + Math.sin(t * 5 + item.phase + Math.PI) * 0.025;
+
+        // 眨眼
+        const blink = ((time / 1000) + item.phase * 2) % 4 > 3.88 ? 0.1 : 1;
+        item.eyes.forEach((e) => { e.scale.y = blink; });
 
         // 腳下光圈呼吸透明度
         item.ring.material.opacity = 0.55 + Math.sin(t * 1.5 + item.phase) * 0.3;
@@ -953,6 +995,14 @@
           item.labelEl.style.top = `${y}px`;
         }
       });
+
+      // 塵粒緩慢上飄
+      for (let i = 0; i < DUST; i++) {
+        dustPos[i * 3 + 1] += 0.0015 + (i % 5) * 0.0004;
+        dustPos[i * 3] += Math.sin(t * 0.5 + i) * 0.0008;
+        if (dustPos[i * 3 + 1] > 3.6) dustPos[i * 3 + 1] = 0.3;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
 
       controls.update();
       renderer.render(scene, camera);
