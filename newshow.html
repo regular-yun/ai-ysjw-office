@@ -100,7 +100,7 @@
     .modal-close { position: absolute; top: 14px; right: 16px; cursor: pointer; font-size: 1.3rem; font-weight: 700; }
     .note-item {
       background: #fff6cf; border: 2px solid #e0ca72; border-radius: 12px;
-      padding: 10px 14px; margin: 8px 0; font-size: 0.92rem;
+      padding: 10px 14px; margin: 8px 0; font-size: 0.92rem; overflow: hidden;
     }
     .link-card {
       display: flex; justify-content: space-between; align-items: center;
@@ -349,6 +349,10 @@
       demoDB.logs.unshift(log);
       return { ok: true, time: log.time, fileUrl: log.fileUrl };
     }
+    if (p.action === "deleteLog") {
+      demoDB.logs = demoDB.logs.filter(l => !(l.code === p.code && String(l.time) === String(p.time) && l.sender === p.sender && l.content === p.content));
+      return { ok: true, msg: "已刪除！（展示模式暫存於本機）" };
+    }
   }
 
   async function loginClient() {
@@ -463,15 +467,25 @@
     await apiPost({ action: "updateProgress", code: currentClient.code, progress: currentClient.progress });
   }
 
-  function renderLogsHtml(logs) {
+  function renderLogsHtml(logs, isAdmin = false) {
     if (!logs.length) return "<p style='font-size:0.9rem;color:#888;'>目前還沒有留言紀錄。</p>";
-    return logs.map(l => `
-      <div class="note-item">
-        <strong>${l.sender}</strong> <small style="color:#777;">${l.time}</small><br>
-        ${l.content}
-        ${l.fileUrl ? `<br><a href="${l.fileUrl}" target="_blank" style="color:var(--accent-blue);font-weight:700;">📎 查看附加檔案/照片 ↗</a>` : ""}
-      </div>
-    `).join("");
+    return logs.map(l => {
+      const safeTime = String(l.time || "").replace(/'/g, "\\'");
+      const safeSender = String(l.sender || "").replace(/'/g, "\\'");
+      const safeContent = String(l.content || "").replace(/'/g, "\\'").replace(/\n/g, "\\n");
+      const safeFileUrl = String(l.fileUrl || "").replace(/'/g, "\\'");
+      const delBtn = isAdmin
+        ? `<button class="btn btn-sm" style="background:var(--accent-coral);color:#fff;float:right;margin-left:8px;padding:2px 8px;font-size:0.75rem;" onclick="deleteLogFromAdmin('${l.code}','${safeTime}','${safeSender}','${safeContent}','${safeFileUrl}')">🗑️ 刪除</button>`
+        : "";
+      return `
+        <div class="note-item">
+          ${delBtn}
+          <strong>${l.sender}</strong> <small style="color:#777;">${l.time}</small><br>
+          <span style="white-space:pre-wrap;">${l.content}</span>
+          ${l.fileUrl ? `<br><a href="${l.fileUrl}" target="_blank" style="color:var(--accent-blue);font-weight:700;">📎 查看附加檔案/照片 ↗</a>` : ""}
+        </div>
+      `;
+    }).join("");
   }
 
   async function submitMessage() {
@@ -554,7 +568,7 @@
     document.getElementById("ed-notice").value = c.notice || "";
     document.getElementById("ed-links").value = (c.learningLinks || []).map(l => `${l.title}|${l.url}`).join("\n");
     document.getElementById("ed-tasks").value = (c.progress || []).map(t => t.text).join("\n");
-    document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === c.code));
+    document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === c.code), true);
   }
 
   async function saveClientFromAdmin() {
@@ -623,9 +637,25 @@
       document.getElementById("ed-log-title").value = "";
       document.getElementById("ed-log-content").value = "";
       fileInput.value = "";
-      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code));
+      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
     } else {
       alert("發布失敗：" + (res.msg || "請檢查連線"));
+    }
+  }
+
+  async function deleteLogFromAdmin(code, time, sender, content, fileUrl) {
+    if (!confirm(`確定要刪除「${sender}」的這則紀錄嗎？\n（若有附帶檔案，也會一併從雲端硬碟移到垃圾桶）`)) return;
+    const res = await apiPost({
+      action: "deleteLog",
+      pass: adminPass,
+      code, time, sender, content, fileUrl
+    });
+    if (res.ok) {
+      alert("✅ " + (res.msg || "已刪除！"));
+      adminLogs = adminLogs.filter(l => !(l.code === code && String(l.time) === String(time) && l.sender === sender && l.content === content));
+      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
+    } else {
+      alert("刪除失敗：" + (res.msg || "請檢查連線或權限"));
     }
   }
 </script>
