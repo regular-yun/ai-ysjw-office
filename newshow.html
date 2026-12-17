@@ -267,9 +267,16 @@
       <button class="btn btn-primary" onclick="saveClientFromAdmin()">💾 儲存並同步到客戶房間</button>
 
       <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
-      <h4>📬 該客戶最新互動 / 上傳紀錄</h4>
+      <h4>📝 發布今日上課日誌 / 訓練回饋</h4>
+      <input type="text" id="ed-log-title" placeholder="例如：12/17 理化第三章：力與運動" />
+      <textarea id="ed-log-content" rows="3" placeholder="寫下今天教了什麼、表現好的地方、或下次需要注意的事項..."></textarea>
+      <label style="font-size:0.85rem;">附帶白板筆記 / 講義照片（選填）：</label>
+      <input type="file" id="ed-log-file" />
+      <button class="btn btn-green btn-sm" onclick="postClassLogFromAdmin()">📤 發布日誌給該客戶</button>
+
+      <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
+      <h4>📬 該客戶最新互動 / 上課日誌紀錄</h4>
       <div id="admin-client-logs"></div>
-    </div>
   </div>
 </div>
 
@@ -395,11 +402,33 @@
         <div id="bot1-logs">${renderLogsHtml(currentLogs)}</div>
       `;
     } else if (num === 2) {
-      title.textContent = "📚 學習歷程 Bot｜專屬教材與文件";
+      title.textContent = "📚 學習歷程 Bot｜教材與上課日誌";
       const links = currentClient.learningLinks || [];
-      body.innerHTML = links.length
+      const linkHtml = links.length
         ? links.map(l => `<div class="link-card"><span>📄 ${l.title}</span><a class="btn btn-sm btn-green" href="${l.url}" target="_blank">開啟 ↗</a></div>`).join("")
-        : "<p>目前尚未放置專屬教材連結。</p>";
+        : "<p style='font-size:0.9rem;color:#888;'>目前尚未放置專屬教材連結。</p>";
+
+      const classLogs = currentLogs.filter(l => l.type === "上課日誌");
+      const logsHtml = classLogs.length
+        ? classLogs.map(l => `
+            <div class="note-item" style="background:#f0f7f2;border-color:#5b8c6e;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="color:#3b6b4c;">📖 ${l.sender}</strong>
+                <small style="color:#666;">${l.time}</small>
+              </div>
+              <div style="white-space:pre-wrap;line-height:1.5;">${l.content}</div>
+              ${l.fileUrl ? `<div style="margin-top:6px;"><a href="${l.fileUrl}" target="_blank" style="color:var(--accent-blue);font-weight:700;">📎 查看附帶照片 / 講義 ↗</a></div>` : ""}
+            </div>
+          `).join("")
+        : "<p style='font-size:0.9rem;color:#888;'>目前還沒有上課日誌喔！</p>";
+
+      body.innerHTML = `
+        <h4 style="margin-top:0;">📁 專屬教材與連結</h4>
+        ${linkHtml}
+        <hr style="border:1px dashed var(--wood-mid);margin:20px 0;" />
+        <h4>📝 上課日誌與學習回饋</h4>
+        ${logsHtml}
+      `;
     } else if (num === 3) {
       title.textContent = "🗄️ 資料庫 Bot｜歷史上傳檔案櫃";
       const files = currentLogs.filter(l => l.fileUrl);
@@ -553,6 +582,52 @@
     const idx = adminClients.findIndex(x => x.code === code);
     if (idx >= 0) adminClients[idx] = client; else adminClients.push(client);
     renderAdminList();
+  }
+  async function postClassLogFromAdmin() {
+    const code = document.getElementById("ed-code").value.trim();
+    const title = document.getElementById("ed-log-title").value.trim();
+    const contentText = document.getElementById("ed-log-content").value.trim();
+    const fileInput = document.getElementById("ed-log-file");
+    const file = fileInput.files[0];
+
+    if (!code) return alert("請先在左側選取一位客戶，或填寫通行碼！");
+    if (!title && !contentText && !file) return alert("請至少填寫標題、內容或附帶檔案！");
+
+    const fullContent = title ? `【${title}】\n${contentText}` : contentText;
+    let fileBase64 = "", fileName = "", mimeType = "";
+    if (file) {
+      fileName = file.name;
+      mimeType = file.type;
+      fileBase64 = await new Promise(r => {
+        const reader = new FileReader();
+        reader.onload = () => r(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const res = await apiPost({
+      action: "postLog",
+      code: code,
+      sender: "莊云行 (老師)",
+      logType: "上課日誌",
+      content: fullContent,
+      fileName, fileBase64, mimeType
+    });
+
+    if (res.ok) {
+      alert("✅ 上課日誌已成功發布！");
+      const newLog = {
+        time: res.time, code: code, sender: "莊云行 (老師)",
+        type: "上課日誌", content: fullContent, fileUrl: res.fileUrl || ""
+      };
+      adminLogs.unshift(newLog);
+      document.getElementById("ed-log-title").value = "";
+      document.getElementById("ed-log-content").value = "";
+      fileInput.value = "";
+      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code));
+    } else {
+      alert("發布失敗：" + (res.msg || "請檢查連線"));
+    }
   }
 </script>
 </body>
