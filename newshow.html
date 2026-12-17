@@ -42,7 +42,7 @@
 
     /* 登入畫面 */
     #login-view {
-      max-width: 440px; margin: 60px auto; padding: 32px; background: var(--card);
+      max-width: 440px; width: 92%; margin: 60px auto; padding: 32px; background: var(--card);
       border: 3px solid var(--ink); border-radius: 24px; box-shadow: 6px 8px 0 var(--wood-dark);
       text-align: center;
     }
@@ -69,7 +69,7 @@
       position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
       background: #4e6e58; color: #f6f2e4; border: 6px solid #8c6239; border-radius: 10px;
       padding: 10px 24px; font-size: 0.95rem; max-width: 85%; text-align: center;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15); z-index: 1;
     }
     .bot-station {
       position: relative; z-index: 2; margin-top: 85px; background: rgba(255,253,249,0.92);
@@ -277,6 +277,7 @@
       <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
       <h4>📬 該客戶最新互動 / 上課日誌紀錄</h4>
       <div id="admin-client-logs"></div>
+    </div>
   </div>
 </div>
 
@@ -290,10 +291,8 @@
 </div>
 
 <script>
-  // 👇 請把這裡換成你 Google Apps Script 部署後的網址！留空則自動啟用本機 Demo 模式
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwaNnUolaPNuGTCjIPVPiOP_OcwSMfyqJ-izppBoPjd70t5w434uDhdslsYqhsVtob1iw/exec";
 
-  // 本機展示預設資料
   let demoDB = {
     clients: [
       {
@@ -506,7 +505,6 @@
 
   function closeModal() { document.getElementById("modal-backdrop").style.display = "none"; }
 
-  // === 創辦人後台 ===
   async function openAdminPrompt() {
     const p = prompt("請輸入創辦人管理密碼：");
     if (!p) return;
@@ -583,6 +581,7 @@
     if (idx >= 0) adminClients[idx] = client; else adminClients.push(client);
     renderAdminList();
   }
+
   async function postClassLogFromAdmin() {
     const code = document.getElementById("ed-code").value.trim();
     const title = document.getElementById("ed-log-title").value.trim();
