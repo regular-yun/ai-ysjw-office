@@ -1,1 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 應手建圍辦公室｜專屬虛擬工作室</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fdf8ef;
+      --wood-light: #f3e3c9;
+      --wood-mid: #d6b286;
+      --wood-dark: #7c5838;
+      --ink: #3c2f24;
+      --accent-green: #5b8c6e;
+      --accent-blue: #4e7ea8;
+      --accent-amber: #d98d3b;
+      --accent-coral: #c96255;
+      --card: #fffdf9;
+    }
+    * { box-sizing: border-box; font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
+    body {
+      margin: 0; background: var(--bg-cream); color: var(--ink);
+      min-height: 100vh; display: flex; flex-direction: column;
+      background-image: radial-gradient(#e5d5bc 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    header {
+      padding: 12px 24px; background: var(--wood-light); border-bottom: 3px dashed var(--wood-mid);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 8px 16px; border-radius: 12px; border: 2px solid var(--ink);
+      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer;
+      box-shadow: 2px 3px 0 var(--ink); transition: transform 0.1s;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 0 1px 0 var(--ink); }
+    .btn-primary { background: var(--accent-amber); color: #fff; }
+    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn-sm { padding: 4px 10px; font-size: 0.85rem; }
 
+    /* 登入畫面 */
+    #login-view {
+      max-width: 440px; margin: 60px auto; padding: 32px; background: var(--card);
+      border: 3px solid var(--ink); border-radius: 24px; box-shadow: 6px 8px 0 var(--wood-dark);
+      text-align: center;
+    }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; margin: 6px 0 14px; border: 2px solid var(--ink);
+      border-radius: 12px; background: #fff; font-size: 1rem;
+    }
+
+    /* 手繪插畫風虛擬工作室場景 */
+    #studio-view { display: none; flex: 1; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    .welcome-banner {
+      background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px;
+      padding: 12px 20px; margin-bottom: 18px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 8px; box-shadow: 3px 4px 0 var(--wood-mid);
+    }
+    .room-canvas {
+      position: relative; width: 100%; min-height: 500px; border: 4px solid var(--ink);
+      border-radius: 28px; overflow: hidden; box-shadow: 8px 10px 0 var(--wood-dark);
+      background: linear-gradient(180deg, #f8efe0 0%, #f8efe0 58%, #e4c9a3 58%, #d7b281 100%);
+      padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px; align-items: end;
+    }
+    .room-decor-wall {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #4e6e58; color: #f6f2e4; border: 6px solid #8c6239; border-radius: 10px;
+      padding: 10px 24px; font-size: 0.95rem; max-width: 85%; text-align: center;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    }
+    .bot-station {
+      position: relative; z-index: 2; margin-top: 85px; background: rgba(255,253,249,0.92);
+      border: 3px solid var(--ink); border-radius: 22px; padding: 16px 12px; text-align: center;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 4px 6px 0 rgba(60,47,36,0.2);
+    }
+    .bot-station:hover { transform: translateY(-8px) scale(1.02); box-shadow: 6px 12px 0 rgba(60,47,36,0.28); }
+    .bot-bubble {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; font-size: 0.78rem; padding: 3px 10px;
+      border-radius: 99px; white-space: nowrap;
+    }
+    .bot-avatar { width: 100px; height: 100px; margin: 4px auto; }
+    .bot-title { font-weight: 700; font-size: 1.05rem; margin-top: 6px; }
+    .bot-desc { font-size: 0.82rem; color: #6e5a49; margin-top: 4px; }
+
+    /* 彈窗 Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(45,32,20,0.55);
+      z-index: 100; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal {
+      background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
+      width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
+      padding: 24px; box-shadow: 6px 8px 0 var(--ink); position: relative;
+    }
+    .modal-close { position: absolute; top: 14px; right: 16px; cursor: pointer; font-size: 1.3rem; font-weight: 700; }
+    .note-item {
+      background: #fff6cf; border: 2px solid #e0ca72; border-radius: 12px;
+      padding: 10px 14px; margin: 8px 0; font-size: 0.92rem;
+    }
+    .link-card {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; margin: 8px 0; background: #fff;
+    }
+    .progress-bar-bg { width: 100%; height: 16px; background: #e8dcc8; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; margin: 10px 0; }
+    .progress-bar-fill { height: 100%; background: var(--accent-green); transition: width 0.3s; }
+
+    /* 管理後台 */
+    #admin-view { display: none; max-width: 1000px; width: 100%; margin: 20px auto; padding: 0 20px; }
+    .admin-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+    @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 3px solid var(--ink); border-radius: 20px;
+      padding: 18px; box-shadow: 4px 6px 0 var(--wood-mid);
+    }
+    .client-item {
+      padding: 10px; border: 2px solid var(--ink); border-radius: 12px; margin-bottom: 8px;
+      cursor: pointer; background: #fff;
+    }
+    .client-item.active { background: var(--wood-light); }
+    .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .checkbox-group label { display: flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+    .checkbox-group input { width: auto; margin: 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🏡 AI 應手建圍辦公室</div>
+  <div>
+    <button class="btn btn-sm" onclick="openAdminPrompt()">🔑 創辦人後台</button>
+    <button class="btn btn-sm" id="logout-btn" style="display:none;" onclick="logout()">登出</button>
+  </div>
+</header>
+
+<!-- 1. 登入入口 -->
+<div id="login-view">
+  <h2>歡迎來到應手建圍工作室</h2>
+  <p style="font-size:0.9rem;color:#6e5a49;">請輸入您的專屬通行碼，進入您的手繪互動小房間</p>
+  <input type="text" id="client-code-input" placeholder="例如：wang-101" />
+  <button class="btn btn-primary" style="width:100%;" onclick="loginClient()">推門進入工作室 ✨</button>
+  <p id="mode-hint" style="font-size:0.8rem;color:#8c6239;margin-top:14px;"></p>
+</div>
+
+<!-- 2. 客戶手繪虛擬工作室 -->
+<div id="studio-view">
+  <div class="welcome-banner">
+    <div>
+      <strong id="welcome-name" style="font-size:1.15rem;"></strong>
+      <span id="welcome-type" style="background:var(--wood-light);padding:2px 10px;border-radius:99px;font-size:0.8rem;margin-left:8px;border:1.5px solid var(--ink);"></span>
+    </div>
+    <span style="font-size:0.85rem;color:#6e5a49;">💡 點擊下方四位 Bot 小助手進行互動</span>
+  </div>
+
+  <div class="room-canvas">
+    <div class="room-decor-wall" id="room-notice-board">📌 載入公告中...</div>
+
+    <!-- Bot 1: 專案助理 -->
+    <div class="bot-station" id="bot-card-1" onclick="openBotModal(1)">
+      <div class="bot-bubble">留言・傳照片</div>
+      <div class="bot-avatar">
+        <svg viewBox="0 0 120 120">
+          <rect x="25" y="45" width="70" height="58" rx="22" fill="#ffd89c" stroke="#3c2f24" stroke-width="4"/>
+          <circle cx="48" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+          <circle cx="72" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+          <line x1="55" y1="70" x2="65" y2="70" stroke="#3c2f24" stroke-width="3"/>
+          <path d="M52 84 Q60 90 68 84" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+          <rect x="56" y="25" width="8" height="20" fill="#c96255" stroke="#3c2f24" stroke-width="3"/>
+          <circle cx="60" cy="22" r="6" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="bot-title">專案助理 Bot</div>
+      <div class="bot-desc">看公告、貼便利貼留言與上傳檔案</div>
+    </div>
+
+    <!-- Bot 2: 學習歷程 -->
+    <div class="bot-station" id="bot-card-2" onclick="openBotModal(2)">
+      <div class="bot-bubble">講義・連結</div>
+      <div class="bot-avatar">
+        <svg viewBox="0 0 120 120">
+          <rect x="25" y="42" width="70" height="60" rx="20" fill="#b7dfc5" stroke="#3c2f24" stroke-width="4"/>
+          <circle cx="46" cy="68" r="5" fill="#3c2f24"/>
+          <circle cx="74" cy="68" r="5" fill="#3c2f24"/>
+          <path d="M52 82 Q60 88 68 82" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+          <rect x="35" y="26" width="50" height="14" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="3"/>
+          <path d="M25 32 L60 18 L95 32 L60 42 Z" fill="#3c2f24"/>
+        </svg>
+      </div>
+      <div class="bot-title">學習歷程 Bot</div>
+      <div class="bot-desc">查看您的專屬教材、講義與雲端文件</div>
+    </div>
+
+    <!-- Bot 3: 資料庫 -->
+    <div class="bot-station" id="bot-card-3" onclick="openBotModal(3)">
+      <div class="bot-bubble">歷史檔案櫃</div>
+      <div class="bot-avatar">
+        <svg viewBox="0 0 120 120">
+          <rect x="22" y="38" width="76" height="64" rx="14" fill="#bfd8ee" stroke="#3c2f24" stroke-width="4"/>
+          <rect x="34" y="52" width="52" height="18" rx="6" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+          <circle cx="50" cy="61" r="4" fill="#3c2f24"/>
+          <circle cx="70" cy="61" r="4" fill="#3c2f24"/>
+          <rect x="42" y="80" width="36" height="10" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="2.5"/>
+          <path d="M35 38 L45 26 L75 26 L85 38" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="bot-title">資料庫 Bot</div>
+      <div class="bot-desc">瀏覽所有已上傳的照片與歷史檔案</div>
+    </div>
+
+    <!-- Bot 4: 目前進度彙報 -->
+    <div class="bot-station" id="bot-card-4" onclick="openBotModal(4)">
+      <div class="bot-bubble">勾選進度</div>
+      <div class="bot-avatar">
+        <svg viewBox="0 0 120 120">
+          <rect x="26" y="44" width="68" height="58" rx="22" fill="#f7c6c0" stroke="#3c2f24" stroke-width="4"/>
+          <circle cx="48" cy="69" r="5" fill="#3c2f24"/>
+          <circle cx="72" cy="69" r="5" fill="#3c2f24"/>
+          <path d="M50 83 Q60 91 70 83" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+          <line x1="88" y1="20" x2="88" y2="55" stroke="#3c2f24" stroke-width="4"/>
+          <path d="M88 20 L110 28 L88 36 Z" fill="#d98d3b" stroke="#3c2f24" stroke-width="2.5"/>
+        </svg>
+      </div>
+      <div class="bot-title">目前進度彙報 Bot</div>
+      <div class="bot-desc">查看進度條並回報已完成的任務</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 創辦人專屬管理後台 -->
+<div id="admin-view">
+  <div class="admin-grid">
+    <div class="panel">
+      <h3>👥 客戶房間清單</h3>
+      <button class="btn btn-green btn-sm" style="width:100%;margin-bottom:10px;" onclick="createNewClientForm()">＋ 新增客戶房間</button>
+      <div id="admin-client-list"></div>
+    </div>
+    <div class="panel">
+      <h3 id="editor-title">✏️ 編輯客戶房間設定</h3>
+      <label>專屬通行碼（客戶登入用）</label>
+      <input type="text" id="ed-code" placeholder="例如：fit-lin01" />
+      <label>客戶稱呼</label>
+      <input type="text" id="ed-name" placeholder="例如：林小姐" />
+      <label>工作室模式</label>
+      <select id="ed-type">
+        <option>家教模式</option>
+        <option>健身模式</option>
+        <option>商業專案模式</option>
+        <option>客製化模式</option>
+      </select>
+      <label>允許客戶看到的 Bot（取消勾選即隱藏）</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" id="ed-b1" checked /> 專案助理 Bot</label>
+        <label><input type="checkbox" id="ed-b2" checked /> 學習歷程 Bot</label>
+        <label><input type="checkbox" id="ed-b3" checked /> 資料庫 Bot</label>
+        <label><input type="checkbox" id="ed-b4" checked /> 目前進度彙報 Bot</label>
+      </div>
+      <label>牆上黑板公告 / 叮嚀</label>
+      <textarea id="ed-notice" rows="2"></textarea>
+      <label>學習歷程 / 教材連結（每行一筆，格式：標題|網址）</label>
+      <textarea id="ed-links" rows="3" placeholder="國中理化講義|https://drive.google.com/..."></textarea>
+      <label>進度任務清單（每行一筆）</label>
+      <textarea id="ed-tasks" rows="3" placeholder="完成第三章練習&#10;上傳錯題照片"></textarea>
+      <button class="btn btn-primary" onclick="saveClientFromAdmin()">💾 儲存並同步到客戶房間</button>
+
+      <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
+      <h4>📬 該客戶最新互動 / 上傳紀錄</h4>
+      <div id="admin-client-logs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 互動視窗 Modal -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <span class="modal-close" onclick="closeModal()">✕</span>
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  // 👇 請把這裡換成你 Google Apps Script 部署後的網址！留空則自動啟用本機 Demo 模式
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbwaNnUolaPNuGTCjIPVPiOP_OcwSMfyqJ-izppBoPjd70t5w434uDhdslsYqhsVtob1iw/exec";
+
+  // 本機展示預設資料
+  let demoDB = {
+    clients: [
+      {
+        code: "wang-101", name: "王小明同學", type: "家教模式",
+        showBot1: true, showBot2: true, showBot3: true, showBot4: true,
+        notice: "本週記得把理化第三章錯題拍照上傳給專案助理喔！",
+        learningLinks: [{ title: "國中理化 第三章講義", url: "https://drive.google.com/" }],
+        progress: [{ text: "完成講義 p.12 練習", done: true }, { text: "上傳錯題照片", done: false }]
+      }
+    ],
+    logs: [
+      { time: "2026/12/17 18:30", code: "wang-101", sender: "莊云行", type: "留言", content: "加油！有問題隨時貼在便利貼上。", fileUrl: "" }
+    ]
+  };
+
+  let currentClient = null;
+  let currentLogs = [];
+  let adminPass = "";
+  let adminClients = [];
+  let adminLogs = [];
+
+  document.getElementById("mode-hint").textContent = GAS_URL
+    ? "✅ 已連線至雲端資料庫"
+    : "🧪 目前為本機展示模式（測試通行碼：wang-101 ／ 管理密碼：ysjw2026）";
+
+  async function apiPost(payload) {
+    if (!GAS_URL) return demoApi(payload);
+    const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
+    return await res.json();
+  }
+
+  function demoApi(p) {
+    if (p.action === "login") {
+      const c = demoDB.clients.find(x => x.code === p.code);
+      if (!c) return { ok: false, msg: "找不到通行碼！展示模式請輸入：wang-101" };
+      return { ok: true, client: c, logs: demoDB.logs.filter(l => l.code === c.code) };
+    }
+    if (p.action === "adminLogin") {
+      if (p.pass !== "ysjw2026") return { ok: false, msg: "管理密碼錯誤！（展示模式密碼：ysjw2026）" };
+      return { ok: true, clients: demoDB.clients, logs: demoDB.logs };
+    }
+    if (p.action === "saveClient") {
+      const idx = demoDB.clients.findIndex(x => x.code === p.client.code);
+      if (idx >= 0) demoDB.clients[idx] = p.client; else demoDB.clients.push(p.client);
+      return { ok: true, msg: "已儲存！（展示模式暫存於本機）" };
+    }
+    if (p.action === "updateProgress") {
+      const c = demoDB.clients.find(x => x.code === p.code);
+      if (c) c.progress = p.progress;
+      return { ok: true };
+    }
+    if (p.action === "postLog") {
+      const log = { time: new Date().toLocaleString("zh-TW"), code: p.code, sender: p.sender, type: p.logType, content: p.content, fileUrl: p.fileBase64 || "" };
+      demoDB.logs.unshift(log);
+      return { ok: true, time: log.time, fileUrl: log.fileUrl };
+    }
+  }
+
+  async function loginClient() {
+    const code = document.getElementById("client-code-input").value.trim();
+    if (!code) return alert("請輸入通行碼！");
+    const res = await apiPost({ action: "login", code });
+    if (!res.ok) return alert(res.msg);
+    currentClient = res.client;
+    currentLogs = res.logs || [];
+    renderStudio();
+  }
+
+  function renderStudio() {
+    document.getElementById("login-view").style.display = "none";
+    document.getElementById("admin-view").style.display = "none";
+    document.getElementById("studio-view").style.display = "block";
+    document.getElementById("logout-btn").style.display = "inline-block";
+    document.getElementById("welcome-name").textContent = `Hi, ${currentClient.name}`;
+    document.getElementById("welcome-type").textContent = currentClient.type;
+    document.getElementById("room-notice-board").textContent = `📌 ${currentClient.notice || "目前沒有新公告"}`;
+    document.getElementById("bot-card-1").style.display = currentClient.showBot1 ? "block" : "none";
+    document.getElementById("bot-card-2").style.display = currentClient.showBot2 ? "block" : "none";
+    document.getElementById("bot-card-3").style.display = currentClient.showBot3 ? "block" : "none";
+    document.getElementById("bot-card-4").style.display = currentClient.showBot4 ? "block" : "none";
+  }
+
+  function logout() {
+    currentClient = null;
+    document.getElementById("login-view").style.display = "block";
+    document.getElementById("studio-view").style.display = "none";
+    document.getElementById("admin-view").style.display = "none";
+    document.getElementById("logout-btn").style.display = "none";
+  }
+
+  function openBotModal(num) {
+    const title = document.getElementById("modal-title");
+    const body = document.getElementById("modal-body");
+
+    if (num === 1) {
+      title.textContent = "🤖 專案助理 Bot｜公告、留言與檔案上傳";
+      body.innerHTML = `
+        <div class="note-item"><strong>📌 工作室叮嚀：</strong><br>${currentClient.notice || "暫無"}</div>
+        <hr style="border:1px dashed var(--wood-mid);margin:16px 0;" />
+        <label><strong>貼上便利貼留言：</strong></label>
+        <textarea id="msg-input" rows="2" placeholder="輸入問題、進度回報或想說的話..."></textarea>
+        <label><strong>附帶照片或檔案（選填）：</strong></label>
+        <input type="file" id="file-input" />
+        <button class="btn btn-primary" onclick="submitMessage()">送出留言 / 上傳檔案 📤</button>
+        <h4 style="margin-top:20px;">💬 留言牆</h4>
+        <div id="bot1-logs">${renderLogsHtml(currentLogs)}</div>
+      `;
+    } else if (num === 2) {
+      title.textContent = "📚 學習歷程 Bot｜專屬教材與文件";
+      const links = currentClient.learningLinks || [];
+      body.innerHTML = links.length
+        ? links.map(l => `<div class="link-card"><span>📄 ${l.title}</span><a class="btn btn-sm btn-green" href="${l.url}" target="_blank">開啟 ↗</a></div>`).join("")
+        : "<p>目前尚未放置專屬教材連結。</p>";
+    } else if (num === 3) {
+      title.textContent = "🗄️ 資料庫 Bot｜歷史上傳檔案櫃";
+      const files = currentLogs.filter(l => l.fileUrl);
+      body.innerHTML = files.length
+        ? files.map(f => `<div class="link-card"><div><strong>${f.content || "未命名檔案"}</strong><br><small>${f.time}</small></div><a class="btn btn-sm btn-primary" href="${f.fileUrl}" target="_blank">查看 ↗</a></div>`).join("")
+        : "<p>檔案櫃目前是空的，您可以到「專案助理 Bot」上傳照片或檔案喔！</p>";
+    } else if (num === 4) {
+      title.textContent = "🚩 目前進度彙報 Bot｜任務進度追蹤";
+      renderProgressModal();
+    }
+    document.getElementById("modal-backdrop").style.display = "flex";
+  }
+
+  function renderProgressModal() {
+    const tasks = currentClient.progress || [];
+    const doneCount = tasks.filter(t => t.done).length;
+    const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+    document.getElementById("modal-body").innerHTML = `
+      <div><strong>總完成度：${pct}%（${doneCount}/${tasks.length}）</strong></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      ${tasks.map((t, i) => `
+        <label style="display:flex;align-items:center;gap:10px;padding:10px;border:2px solid var(--ink);border-radius:12px;margin:8px 0;background:#fff;cursor:pointer;">
+          <input type="checkbox" style="width:auto;margin:0;" ${t.done ? "checked" : ""} onchange="toggleTask(${i})" />
+          <span style="${t.done ? "text-decoration:line-through;color:#888;" : ""}">${t.text}</span>
+        </label>
+      `).join("")}
+    `;
+  }
+
+  async function toggleTask(i) {
+    currentClient.progress[i].done = !currentClient.progress[i].done;
+    renderProgressModal();
+    await apiPost({ action: "updateProgress", code: currentClient.code, progress: currentClient.progress });
+  }
+
+  function renderLogsHtml(logs) {
+    if (!logs.length) return "<p style='font-size:0.9rem;color:#888;'>目前還沒有留言紀錄。</p>";
+    return logs.map(l => `
+      <div class="note-item">
+        <strong>${l.sender}</strong> <small style="color:#777;">${l.time}</small><br>
+        ${l.content}
+        ${l.fileUrl ? `<br><a href="${l.fileUrl}" target="_blank" style="color:var(--accent-blue);font-weight:700;">📎 查看附加檔案/照片 ↗</a>` : ""}
+      </div>
+    `).join("");
+  }
+
+  async function submitMessage() {
+    const content = document.getElementById("msg-input").value.trim();
+    const fileInput = document.getElementById("file-input");
+    const file = fileInput.files[0];
+    if (!content && !file) return alert("請輸入留言或選擇檔案！");
+
+    let fileBase64 = "", fileName = "", mimeType = "";
+    if (file) {
+      fileName = file.name;
+      mimeType = file.type;
+      fileBase64 = await new Promise(r => {
+        const reader = new FileReader();
+        reader.onload = () => r(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+    const res = await apiPost({
+      action: "postLog", code: currentClient.code, sender: currentClient.name,
+      logType: file ? "檔案上傳" : "留言", content: content || `上傳了檔案：${fileName}`,
+      fileName, fileBase64, mimeType
+    });
+    if (res.ok) {
+      currentLogs.unshift({ time: res.time, code: currentClient.code, sender: currentClient.name, content: content || `上傳了檔案：${fileName}`, fileUrl: res.fileUrl });
+      document.getElementById("msg-input").value = "";
+      fileInput.value = "";
+      document.getElementById("bot1-logs").innerHTML = renderLogsHtml(currentLogs);
+    }
+  }
+
+  function closeModal() { document.getElementById("modal-backdrop").style.display = "none"; }
+
+  // === 創辦人後台 ===
+  async function openAdminPrompt() {
+    const p = prompt("請輸入創辦人管理密碼：");
+    if (!p) return;
+    const res = await apiPost({ action: "adminLogin", pass: p });
+    if (!res.ok) return alert(res.msg);
+    adminPass = p;
+    adminClients = res.clients || [];
+    adminLogs = res.logs || [];
+    document.getElementById("login-view").style.display = "none";
+    document.getElementById("studio-view").style.display = "none";
+    document.getElementById("admin-view").style.display = "block";
+    document.getElementById("logout-btn").style.display = "inline-block";
+    renderAdminList();
+    if (adminClients.length) loadClientIntoEditor(adminClients[0].code);
+  }
+
+  function renderAdminList() {
+    document.getElementById("admin-client-list").innerHTML = adminClients.map(c => `
+      <div class="client-item" onclick="loadClientIntoEditor('${c.code}')">
+        <strong>${c.name}</strong><br><small>通行碼：${c.code}｜${c.type}</small>
+      </div>
+    `).join("");
+  }
+
+  function createNewClientForm() {
+    document.getElementById("editor-title").textContent = "➕ 新增客戶房間";
+    document.getElementById("ed-code").value = "";
+    document.getElementById("ed-name").value = "";
+    document.getElementById("ed-notice").value = "";
+    document.getElementById("ed-links").value = "";
+    document.getElementById("ed-tasks").value = "";
+    ["ed-b1","ed-b2","ed-b3","ed-b4"].forEach(id => document.getElementById(id).checked = true);
+    document.getElementById("admin-client-logs").innerHTML = "";
+  }
+
+  function loadClientIntoEditor(code) {
+    const c = adminClients.find(x => x.code === code);
+    if (!c) return;
+    document.getElementById("editor-title").textContent = `✏️ 編輯：${c.name}`;
+    document.getElementById("ed-code").value = c.code;
+    document.getElementById("ed-name").value = c.name;
+    document.getElementById("ed-type").value = c.type;
+    document.getElementById("ed-b1").checked = c.showBot1;
+    document.getElementById("ed-b2").checked = c.showBot2;
+    document.getElementById("ed-b3").checked = c.showBot3;
+    document.getElementById("ed-b4").checked = c.showBot4;
+    document.getElementById("ed-notice").value = c.notice || "";
+    document.getElementById("ed-links").value = (c.learningLinks || []).map(l => `${l.title}|${l.url}`).join("\n");
+    document.getElementById("ed-tasks").value = (c.progress || []).map(t => t.text).join("\n");
+    document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === c.code));
+  }
+
+  async function saveClientFromAdmin() {
+    const code = document.getElementById("ed-code").value.trim();
+    const name = document.getElementById("ed-name").value.trim();
+    if (!code || !name) return alert("請填寫通行碼與客戶稱呼！");
+    const links = document.getElementById("ed-links").value.split("\n").filter(Boolean).map(line => {
+      const [title, url] = line.split("|");
+      return { title: (title || "資源連結").trim(), url: (url || "#").trim() };
+    });
+    const tasks = document.getElementById("ed-tasks").value.split("\n").filter(Boolean).map(t => ({ text: t.trim(), done: false }));
+    const client = {
+      code, name, type: document.getElementById("ed-type").value,
+      showBot1: document.getElementById("ed-b1").checked,
+      showBot2: document.getElementById("ed-b2").checked,
+      showBot3: document.getElementById("ed-b3").checked,
+      showBot4: document.getElementById("ed-b4").checked,
+      notice: document.getElementById("ed-notice").value.trim(),
+      learningLinks: links, progress: tasks
+    };
+    const res = await apiPost({ action: "saveClient", pass: adminPass, client });
+    alert(res.msg || "儲存成功！");
+    const idx = adminClients.findIndex(x => x.code === code);
+    if (idx >= 0) adminClients[idx] = client; else adminClients.push(client);
+    renderAdminList();
+  }
+</script>
+</body>
+</html>
