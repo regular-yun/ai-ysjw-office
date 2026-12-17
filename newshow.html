@@ -659,5 +659,197 @@
     }
   }
 </script>
+<!-- ===== 3D 美化外掛：整段貼在原本 </script> 的正下方 ===== -->
+  <style>
+    :root { --bg-cream:#f5efe6; --wood-light:#eadfce; --wood-mid:#c9a77c; --wood-dark:#6f4e37; --ink:#3b2a1e; --card:#fcf8f2; --line:#dfd3c3; }
+    body { background-image:linear-gradient(180deg,#faf6ef,#efe5d6); }
+    header { background:rgba(252,248,242,.92); border-bottom:1px solid var(--line); box-shadow:0 6px 20px rgba(74,53,37,.08); }
+    .btn { border:1px solid var(--wood-mid); box-shadow:0 3px 0 var(--wood-mid); }
+    .btn-primary { background:#a9622a; border-color:#8a4f20; box-shadow:0 3px 0 #7a461c; }
+    .btn-green { background:#3b7a57; border-color:#2e6145; box-shadow:0 3px 0 #2e6145; }
+    input,textarea,select { border:1px solid var(--wood-mid); }
+    :focus-visible { outline:3px solid #c87d32; outline-offset:3px; }
+    #login-view,.modal,.panel,.welcome-banner { border:1px solid var(--line); box-shadow:0 16px 40px rgba(74,53,37,.14); }
+
+    .room-canvas {
+      border:10px solid var(--wood-dark); box-shadow:0 24px 48px rgba(74,53,37,.25), inset 0 0 40px rgba(111,78,55,.18);
+      background:linear-gradient(#ede2d2 0 46%, #6f4e37 46% 47.5%, #a57a55 47.5% 58%, #d4a373 58%);
+      perspective:1100px; isolation:isolate;
+    }
+    .room-canvas::after { /* 木地板透視 */
+      content:""; position:absolute; left:-30%; right:-30%; bottom:0; height:42%; z-index:0; pointer-events:none;
+      background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(74,53,37,.28) 58px 60px);
+      transform-origin:bottom; transform:perspective(420px) rotateX(48deg);
+    }
+    .room-decor-wall { background:#3f5c4a; border-color:#8a6446; }
+
+    .bot-station {
+      --rx:0deg; --ry:0deg; --mx:50%; --my:0%;
+      transform-style:preserve-3d; border:1px solid var(--line); margin-top:100px;
+      background:radial-gradient(circle at var(--mx) var(--my),#fff,#f6eee1 70%);
+      transform:rotateX(var(--rx)) rotateY(var(--ry));
+      box-shadow:0 8px 0 #c9a77c, 0 22px 30px rgba(74,53,37,.28); transition:transform .15s, box-shadow .2s;
+    }
+    .bot-station:hover, .bot-station:focus-visible { transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px); box-shadow:0 8px 0 #c87d32, 0 34px 36px rgba(74,53,37,.3); }
+    .bot-bubble { transform:translateX(-50%) translateZ(45px); background:rgba(45,34,24,.92); }
+    .bot-avatar { width:100%; height:170px; transform:translateZ(35px); }
+    .bot-avatar canvas { width:100%!important; height:100%!important; display:block; }
+    .bot-title,.bot-desc { transform:translateZ(20px); }
+    /* 優化：讓內部 3D 圖層不攔截點擊，確保整張卡片好點不閃爍 */
+    .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
+    .link-card { border:1px solid var(--line); box-shadow:0 3px 0 var(--line); gap:10px; }
+    @media (prefers-reduced-motion:reduce) { .bot-station { transition:none; transform:none!important; } }
+  </style>
+
+  <script>
+    // 卡片傾斜與鍵盤操作
+    document.querySelectorAll(".bot-station").forEach(card => {
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
+      });
+      card.addEventListener("pointermove", e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--ry", (x - .5) * 18 + "deg");
+        card.style.setProperty("--rx", (.5 - y) * 14 + "deg");
+        card.style.setProperty("--mx", x * 100 + "%");
+        card.style.setProperty("--my", y * 100 + "%");
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+
+    // 修正：後台儲存時保留客戶已勾選的進度
+    if (typeof apiPost === "function") {
+      const originalApiPost = apiPost;
+      apiPost = function (payload) {
+        if (payload.action === "saveClient" && typeof adminClients !== "undefined") {
+          const old = adminClients.find(c => c.code === payload.client.code);
+          const done = new Set((old?.progress || []).filter(t => t.done).map(t => t.text));
+          payload.client.progress.forEach(t => t.done = done.has(t.text));
+        }
+        return originalApiPost(payload);
+      };
+    }
+  </script>
+
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module">
+    import * as THREE from "three";
+    import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const bots = [0xd97736, 0x3b7a57, 0x4a7c9b, 0xc96255].map((color, i) => {
+      const card = document.getElementById("bot-card-" + (i + 1));
+      if (!card) return null;
+      const holder = card.querySelector(".bot-avatar");
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+      catch { return null; } // 不支援 3D 時保留原本 SVG 插畫
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      holder.replaceChildren(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 1, .1, 20);
+      camera.position.set(0, 1.3, 4.3);
+      camera.lookAt(0, .85, 0);
+      scene.add(new THREE.HemisphereLight(0xfff5e4, 0x8a6446, 2));
+      const sun = new THREE.DirectionalLight(0xffe6c2, 1.8);
+      sun.position.set(2, 4, 3);
+      scene.add(sun);
+
+      const bot = new THREE.Group();
+      scene.add(bot);
+      const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .45 });
+      const body = mat(color), dark = mat(0x2b211a), gold = mat(0xf4a261);
+      const add = (geo, m, x, y, z = 0, parent = bot) => {
+        const o = new THREE.Mesh(geo, m);
+        o.position.set(x, y, z);
+        parent.add(o);
+        return o;
+      };
+      const box = (w, h, d, r = .04) => new RoundedBoxGeometry(w, h, d, 3, r);
+
+      add(box(.6, .55, .45, .1), body, 0, .58);
+      add(box(.82, .64, .6, .16), body, 0, 1.24);
+      add(box(.62, .38, .04, .02), mat(0x12161d), 0, 1.24, .31);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9fbff });
+      const eyes = [-.13, .13].map(x => add(box(.09, .13, .02, .008), eyeMat, x, 1.27, .34));
+      add(box(.14, .03, .02, .008), eyeMat, 0, 1.13, .34);
+      const arms = [-1, 1].map(s => {
+        const arm = new THREE.Group();
+        arm.position.set(s * .39, .76, 0);
+        bot.add(arm);
+        add(box(.13, .42, .14), body, 0, -.18, 0, arm);
+        add(new THREE.SphereGeometry(.085, 16, 16), dark, 0, -.43, 0, arm);
+        return arm;
+      });
+      [-.15, .15].forEach(x => add(box(.2, .26, .24), dark, x, .16));
+      const disc = add(new THREE.CylinderGeometry(.68, .68, .05, 32), mat(0xfaf3e8), 0, 0);
+      disc.receiveShadow = true;
+
+      let flagGroup = null;
+      // 每位 Bot 的專屬配件
+      if (i === 0) { // 天線
+        add(new THREE.CylinderGeometry(.02, .02, .22), dark, 0, 1.66);
+        add(new THREE.SphereGeometry(.09, 16, 16), gold, 0, 1.8);
+      } else if (i === 1) { // 學士帽
+        add(box(.46, .14, .4), dark, 0, 1.61);
+        add(box(.86, .05, .7, .015), dark, 0, 1.71).rotation.y = .3;
+      } else if (i === 2) { // 檔案抽屜
+        [.68, .48].forEach(y => add(box(.4, .14, .03, .01), mat(0xfaf3e8), 0, y, .23));
+        [.68, .48].forEach(y => add(box(.14, .03, .02, .008), dark, 0, y, .26));
+      } else { // 進度旗（加上群組方便動畫揮動）
+        flagGroup = new THREE.Group();
+        flagGroup.position.set(.62, .4, 0);
+        bot.add(flagGroup);
+        add(new THREE.CylinderGeometry(.02, .02, .9), dark, 0, .45, 0, flagGroup);
+        add(box(.3, .2, .03, .01), gold, .16, .79, 0, flagGroup);
+      }
+
+      const state = { card, holder, renderer, scene, camera, bot, arms, eyes, flagGroup, hover: false, size: "" };
+      card.addEventListener("pointerenter", () => state.hover = true);
+      card.addEventListener("pointerleave", () => state.hover = false);
+      card.addEventListener("focus", () => state.hover = true);
+      card.addEventListener("blur", () => state.hover = false);
+      return state;
+    }).filter(Boolean);
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const t = still ? 0 : time / 1000;
+      bots.forEach((b, i) => {
+        const w = b.holder.clientWidth, h = b.holder.clientHeight;
+        if (!w) return; // 卡片隱藏時不繪製
+        if (b.size !== w + "x" + h) {
+          b.size = w + "x" + h;
+          b.renderer.setSize(w, h, false);
+          b.camera.aspect = w / h;
+          b.camera.updateProjectionMatrix();
+        }
+        const active = b.hover && !still;
+        b.bot.position.y = Math.sin(t * 2 + i) * .035 + (active ? Math.abs(Math.sin(t * 6)) * .08 : 0);
+        b.bot.rotation.y = Math.sin(t * .8 + i) * .35;
+        b.arms[1].rotation.z = active ? 2.4 + Math.sin(t * 10) * .3 : .08; // 滑過時揮手
+        b.arms[0].rotation.z = -.08;
+        if (b.flagGroup) {
+          b.flagGroup.rotation.z = active ? Math.sin(t * 8) * .25 : 0; // 滑過時揮旗
+        }
+        const blink = !still && (t + i * 1.3) % 4 > 3.85 ? .1 : 1;
+        b.eyes.forEach(e => e.scale.y = blink);
+        b.renderer.render(b.scene, b.camera);
+      });
+    }
+    animate(0);
+  </script>
 </body>
 </html>
