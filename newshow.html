@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 應手建圍辦公室｜專屬虛擬工作室</title>
+  <title>AI 應手建圍辦公室｜專屬登錄系統</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-cream: #fdf8ef;
-      --wood-light: #f3e3c9;
-      --wood-mid: #d6b286;
-      --wood-dark: #7c5838;
-      --ink: #3c2f24;
+      --wood-light: #efe3cf;
+      --wood-mid: #c8a274;
+      --wood-dark: #5e422e;
+      --ink: #3a2b20;
       --accent-green: #5b8c6e;
       --accent-blue: #4e7ea8;
       --accent-amber: #d98d3b;
       --accent-coral: #c96255;
-      --card: #fffdf9;
+      --card: rgba(253, 249, 240, .86);
+      --line: rgba(138, 102, 70, .35);
     }
     * { box-sizing: border-box; font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
     body {
@@ -26,76 +27,114 @@
       background-size: 20px 20px;
     }
     header {
-      padding: 12px 24px; background: var(--wood-light); border-bottom: 3px dashed var(--wood-mid);
+      position: relative; z-index: 2;
+      padding: 12px 24px;
+      background: rgba(253, 249, 240, .78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--line);
+      box-shadow: 0 8px 24px rgba(58, 43, 32, .1);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--wood-dark); letter-spacing: .03em; }
     .btn {
-      padding: 8px 16px; border-radius: 12px; border: 2px solid var(--ink);
-      background: var(--card); color: var(--ink); font-weight: 700; cursor: pointer;
-      box-shadow: 2px 3px 0 var(--ink); transition: transform 0.1s;
+      padding: 8px 16px; border-radius: 14px; border: 1.5px solid var(--wood-mid);
+      background: #fffdf9; color: var(--ink); font-weight: 700; cursor: pointer;
+      box-shadow: 0 3px 0 rgba(94, 66, 46, .25); transition: transform .12s, box-shadow .12s, filter .15s, opacity .15s;
     }
-    .btn:active { transform: translate(2px, 2px); box-shadow: 0 1px 0 var(--ink); }
-    .btn-primary { background: var(--accent-amber); color: #fff; }
-    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(94, 66, 46, .25); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(0.2); }
+    .btn-primary { background: linear-gradient(180deg, #cf8342, #a9622a); border-color: #7d471d; box-shadow: 0 3px 0 #703e18; color: #fff; }
+    .btn-green { background: linear-gradient(180deg, #5d966d, #3d7550); border-color: #2f5b3e; box-shadow: 0 3px 0 #264a32; color: #fff; }
     .btn-sm { padding: 4px 10px; font-size: 0.85rem; }
 
-    /* 登入畫面 */
-    #login-view {
-      max-width: 440px; width: 92%; margin: 60px auto; padding: 32px; background: var(--card);
-      border: 3px solid var(--ink); border-radius: 24px; box-shadow: 6px 8px 0 var(--wood-dark);
-      text-align: center;
-    }
     input, textarea, select {
-      width: 100%; padding: 10px 12px; margin: 6px 0 14px; border: 2px solid var(--ink);
-      border-radius: 12px; background: #fff; font-size: 1rem;
+      width: 100%; padding: 10px 12px; margin: 6px 0 14px;
+      border: 1.5px solid var(--wood-mid); border-radius: 14px;
+      background: rgba(255, 253, 248, .94); font-size: 1rem;
+    }
+    :focus-visible { outline: 3px solid #d48c3e; outline-offset: 2px; }
+
+    #login-view, .modal, .panel, .welcome-banner {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 253, 248, .9);
+      box-shadow: 0 20px 44px rgba(45, 62, 42, .22), 0 4px 10px rgba(94, 66, 46, .12);
     }
 
-    /* 手繪插畫風虛擬工作室場景 */
-    #studio-view { display: none; flex: 1; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    /* 登入頁：卡片浮在 3D 工作室前方 */
+    #login-view {
+      position: relative; z-index: 2;
+      max-width: 440px; width: 92%; margin: auto; padding: 26px;
+      border-radius: 24px; text-align: center;
+    }
+    .hero-visual {
+      width: 100%; max-height: 150px; object-fit: cover;
+      border-radius: 16px; border: 4px solid #fffdf9;
+      box-shadow: 0 8px 20px rgba(58, 43, 32, .2);
+      margin-bottom: 14px; display: block;
+    }
+    #studio3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+    body.in-app #studio3d { display: none; }
+
+    /* 客戶虛擬工作室場景 */
+    #studio-view { position: relative; z-index: 1; display: none; flex: 1; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
     .welcome-banner {
-      background: var(--card); border: 2.5px solid var(--ink); border-radius: 18px;
-      padding: 12px 20px; margin-bottom: 18px; display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 8px; box-shadow: 3px 4px 0 var(--wood-mid);
+      border-radius: 18px; padding: 12px 20px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .room-canvas {
-      position: relative; width: 100%; min-height: 500px; border: 4px solid var(--ink);
-      border-radius: 28px; overflow: hidden; box-shadow: 8px 10px 0 var(--wood-dark);
-      background: linear-gradient(180deg, #f8efe0 0%, #f8efe0 58%, #e4c9a3 58%, #d7b281 100%);
+      position: relative; width: 100%; min-height: 500px;
+      border: 10px solid var(--wood-dark); border-radius: 28px; overflow: hidden;
+      box-shadow: 0 26px 50px rgba(45, 62, 42, .28), inset 0 0 46px rgba(94, 66, 46, .22);
+      background: linear-gradient(#f0e7d6 0 46%, #6f4e37 46% 47.5%, #9c724d 47.5% 58%, #cfa070 58%);
       padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 20px; align-items: end;
+      gap: 20px; align-items: end; perspective: 1100px; isolation: isolate;
     }
     .room-decor-wall {
       position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #4e6e58; color: #f6f2e4; border: 6px solid #8c6239; border-radius: 10px;
+      background: linear-gradient(180deg, #436650, #34523f); color: #f6f2e4;
+      border: 6px solid #825b3d; border-radius: 10px;
       padding: 10px 24px; font-size: 0.95rem; max-width: 85%; text-align: center;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.15); z-index: 1;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .2); z-index: 1;
     }
     .bot-station {
-      position: relative; z-index: 2; margin-top: 85px; background: rgba(255,253,249,0.92);
-      border: 3px solid var(--ink); border-radius: 22px; padding: 16px 12px; text-align: center;
-      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow: 4px 6px 0 rgba(60,47,36,0.2);
+      --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%;
+      position: relative; z-index: 2; margin-top: 100px;
+      transform-style: preserve-3d;
+      border: 1.5px solid rgba(255, 253, 248, .9); border-radius: 22px;
+      padding: 16px 12px; text-align: center; cursor: pointer;
+      background: radial-gradient(circle at var(--mx) var(--my), #fff, #f5ecdc 72%);
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      box-shadow: 0 8px 0 #c9a77c, 0 22px 30px rgba(74, 53, 37, .25);
+      transition: transform .15s, box-shadow .2s;
     }
-    .bot-station:hover { transform: translateY(-8px) scale(1.02); box-shadow: 6px 12px 0 rgba(60,47,36,0.28); }
+    .bot-station:hover, .bot-station:focus-visible {
+      transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px);
+      box-shadow: 0 8px 0 #c87d32, 0 34px 36px rgba(74, 53, 37, .3);
+    }
     .bot-bubble {
-      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
-      background: var(--ink); color: #fff; font-size: 0.78rem; padding: 3px 10px;
-      border-radius: 99px; white-space: nowrap;
+      position: absolute; top: -18px; left: 50%;
+      transform: translateX(-50%) translateZ(45px);
+      background: rgba(58, 43, 32, .92); color: #fff; font-size: 0.78rem;
+      padding: 3px 10px; border-radius: 99px; white-space: nowrap;
     }
-    .bot-avatar { width: 100px; height: 100px; margin: 4px auto; }
-    .bot-title { font-weight: 700; font-size: 1.05rem; margin-top: 6px; }
-    .bot-desc { font-size: 0.82rem; color: #6e5a49; margin-top: 4px; }
+    .bot-avatar { width: 100%; height: 170px; margin: 4px auto; transform: translateZ(35px); }
+    .bot-avatar canvas { width: 100% !important; height: 100% !important; display: block; }
+    .bot-title { font-weight: 700; font-size: 1.05rem; margin-top: 6px; transform: translateZ(20px); }
+    .bot-desc { font-size: 0.82rem; color: #6e5a49; margin-top: 4px; transform: translateZ(20px); }
+    .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
 
     /* 彈窗 Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(45,32,20,0.55);
+      display: none; position: fixed; inset: 0; background: rgba(45, 32, 20, 0.55);
       z-index: 100; justify-content: center; align-items: center; padding: 16px;
     }
     .modal {
-      background: var(--card); border: 3px solid var(--ink); border-radius: 24px;
-      width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto;
-      padding: 24px; box-shadow: 6px 8px 0 var(--ink); position: relative;
+      border-radius: 24px; width: 100%; max-width: 600px; max-height: 85vh;
+      overflow-y: auto; padding: 24px; position: relative;
     }
     .modal-close { position: absolute; top: 14px; right: 16px; cursor: pointer; font-size: 1.3rem; font-weight: 700; }
     .note-item {
@@ -103,28 +142,45 @@
       padding: 10px 14px; margin: 8px 0; font-size: 0.92rem; overflow: hidden;
     }
     .link-card {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; margin: 8px 0; background: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 14px; border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--line);
+      border-radius: 12px; margin: 8px 0; background: #fff;
     }
     .progress-bar-bg { width: 100%; height: 16px; background: #e8dcc8; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; margin: 10px 0; }
     .progress-bar-fill { height: 100%; background: var(--accent-green); transition: width 0.3s; }
 
     /* 管理後台 */
-    #admin-view { display: none; max-width: 1000px; width: 100%; margin: 20px auto; padding: 0 20px; }
+    #admin-view { position: relative; z-index: 1; display: none; max-width: 1000px; width: 100%; margin: 20px auto; padding: 0 20px; }
     .admin-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
     @media (max-width: 768px) { .admin-grid { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--card); border: 3px solid var(--ink); border-radius: 20px;
-      padding: 18px; box-shadow: 4px 6px 0 var(--wood-mid);
-    }
+    .panel { border-radius: 20px; padding: 18px; }
     .client-item {
-      padding: 10px; border: 2px solid var(--ink); border-radius: 12px; margin-bottom: 8px;
+      padding: 10px; border: 1.5px solid var(--wood-mid); border-radius: 12px; margin-bottom: 8px;
       cursor: pointer; background: #fff;
     }
     .client-item.active { background: var(--wood-light); }
     .checkbox-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
     .checkbox-group label { display: flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
     .checkbox-group input { width: auto; margin: 0; }
+
+    /* 雲端同步提示條（防重複點擊視覺回饋） */
+    #sync-toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 999;
+      background: rgba(58, 43, 32, .94); color: #fffdf9;
+      padding: 10px 18px; border-radius: 99px; font-size: 0.9rem; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+      display: none; align-items: center; gap: 8px;
+    }
+    .spinner {
+      width: 14px; height: 14px; border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: #ffd89c; border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bot-station, .hero-visual { transition: none; transform: none !important; }
+      .spinner { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -141,10 +197,10 @@
 <div id="login-view">
   <img src="rug.jpg" alt="AI 應手建圍辦公室 主視覺" class="hero-visual" onerror="this.style.display='none'" />
   <h2>歡迎來到應手建圍工作室</h2>
-  <p style="font-size:0.92rem;color:#5d4a3a;line-height:1.6;">請輸入您的專屬通行碼，推開木門進入吉卜力風互動小房間</p>
-  <input type="text" id="client-code-input" placeholder="例如：wang-101" />
-  <button class="btn btn-primary" style="width:100%;" onclick="loginClient()">推門進入工作室 ✨</button>
-  <p id="mode-hint" style="font-size:0.8rem;color:#7c5838;margin-top:14px;"></p>
+  <p style="font-size:0.9rem;color:#6e5a49;">請輸入您的專屬通行碼，進入您的手繪互動小房間</p>
+  <input type="text" id="client-code-input" placeholder="例如：wang-101" onkeydown="if(event.key==='Enter') loginClient()" />
+  <button class="btn btn-primary" id="btn-login" style="width:100%;" onclick="loginClient()">推門進入工作室 ✨</button>
+  <p id="mode-hint" style="font-size:0.8rem;color:#8c6239;margin-top:14px;"></p>
 </div>
 
 <!-- 2. 客戶手繪虛擬工作室 -->
@@ -265,7 +321,7 @@
       <textarea id="ed-links" rows="3" placeholder="國中理化講義|https://drive.google.com/..."></textarea>
       <label>進度任務清單（每行一筆）</label>
       <textarea id="ed-tasks" rows="3" placeholder="完成第三章練習&#10;上傳錯題照片"></textarea>
-      <button class="btn btn-primary" onclick="saveClientFromAdmin()">💾 儲存並同步到客戶房間</button>
+      <button class="btn btn-primary" id="btn-save-client" onclick="saveClientFromAdmin()">💾 儲存並同步到客戶房間</button>
 
       <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
       <h4>📝 發布今日上課日誌 / 訓練回饋</h4>
@@ -273,7 +329,7 @@
       <textarea id="ed-log-content" rows="3" placeholder="寫下今天教了什麼、表現好的地方、或下次需要注意的事項..."></textarea>
       <label style="font-size:0.85rem;">附帶白板筆記 / 講義照片（選填）：</label>
       <input type="file" id="ed-log-file" />
-      <button class="btn btn-green btn-sm" onclick="postClassLogFromAdmin()">📤 發布日誌給該客戶</button>
+      <button class="btn btn-green btn-sm" id="btn-post-log" onclick="postClassLogFromAdmin()">📤 發布日誌給該客戶</button>
 
       <hr style="margin:24px 0;border:1px dashed var(--wood-mid);" />
       <h4>📬 該客戶最新互動 / 上課日誌紀錄</h4>
@@ -290,6 +346,9 @@
     <div id="modal-body"></div>
   </div>
 </div>
+
+<!-- 雲端同步提示條 -->
+<div id="sync-toast"><div class="spinner"></div><span id="sync-text">雲端同步中，請稍候...</span></div>
 
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwaNnUolaPNuGTCjIPVPiOP_OcwSMfyqJ-izppBoPjd70t5w434uDhdslsYqhsVtob1iw/exec";
@@ -315,14 +374,65 @@
   let adminClients = [];
   let adminLogs = [];
 
+  // 防止延遲時重複點擊 / 重複上傳的鎖定計數與函式鎖
+  let activeRequests = 0;
+  const actionLocks = { login: false, saveClient: false, postLog: false, submitMsg: false, deleteLog: false };
+
+  function setLoading(isLoading, text = "雲端同步中，請稍候...") {
+    const toast = document.getElementById("sync-toast");
+    const label = document.getElementById("sync-text");
+    if (isLoading) {
+      activeRequests++;
+      label.textContent = text;
+      toast.style.display = "flex";
+    } else {
+      activeRequests = Math.max(0, activeRequests - 1);
+      if (activeRequests === 0) toast.style.display = "none";
+    }
+  }
+
+  function withButtonLock(btn, loadingText, fn) {
+    return async function (...args) {
+      if (btn && btn.disabled) return;
+      const origHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = loadingText;
+      }
+      try {
+        return await fn.apply(this, args);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    };
+  }
+
   document.getElementById("mode-hint").textContent = GAS_URL
     ? "✅ 已連線至雲端資料庫"
     : "🧪 目前為本機展示模式（測試通行碼：wang-101 ／ 管理密碼：ysjw2026）";
 
-  async function apiPost(payload) {
-    if (!GAS_URL) return demoApi(payload);
-    const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
-    return await res.json();
+  async function apiPost(payload, statusText = "雲端同步中，請稍候...") {
+    // 儲存客戶設定時，自動保留客戶已勾選的進度
+    if (payload.action === "saveClient" && Array.isArray(adminClients)) {
+      const old = adminClients.find(c => c.code === payload.client.code);
+      const done = new Set((old?.progress || []).filter(t => t.done).map(t => t.text));
+      payload.client.progress.forEach(t => t.done = done.has(t.text));
+    }
+
+    setLoading(true, statusText);
+    try {
+      if (!GAS_URL) return demoApi(payload);
+      const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payload) });
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      return { ok: false, msg: "網路連線不穩或伺服器忙碌中，請稍後再試。" };
+    } finally {
+      setLoading(false);
+    }
   }
 
   function demoApi(p) {
@@ -357,13 +467,23 @@
   }
 
   async function loginClient() {
+    if (actionLocks.login) return;
     const code = document.getElementById("client-code-input").value.trim();
     if (!code) return alert("請輸入通行碼！");
-    const res = await apiPost({ action: "login", code });
-    if (!res.ok) return alert(res.msg);
-    currentClient = res.client;
-    currentLogs = res.logs || [];
-    renderStudio();
+    actionLocks.login = true;
+    const btn = document.getElementById("btn-login");
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = "⏳ 驗證通行碼中...";
+    try {
+      const res = await apiPost({ action: "login", code }, "正在開啟您的專屬工作室...");
+      if (!res.ok) return alert(res.msg);
+      currentClient = res.client;
+      currentLogs = res.logs || [];
+      renderStudio();
+    } finally {
+      actionLocks.login = false;
+      btn.disabled = false; btn.innerHTML = orig;
+    }
   }
 
   function renderStudio() {
@@ -401,7 +521,7 @@
         <textarea id="msg-input" rows="2" placeholder="輸入問題、進度回報或想說的話..."></textarea>
         <label><strong>附帶照片或檔案（選填）：</strong></label>
         <input type="file" id="file-input" />
-        <button class="btn btn-primary" onclick="submitMessage()">送出留言 / 上傳檔案 📤</button>
+        <button class="btn btn-primary" id="btn-submit-msg" onclick="submitMessage()">送出留言 / 上傳檔案 📤</button>
         <h4 style="margin-top:20px;">💬 留言牆</h4>
         <div id="bot1-logs">${renderLogsHtml(currentLogs)}</div>
       `;
@@ -454,7 +574,7 @@
       <div><strong>總完成度：${pct}%（${doneCount}/${tasks.length}）</strong></div>
       <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
       ${tasks.map((t, i) => `
-        <label style="display:flex;align-items:center;gap:10px;padding:10px;border:2px solid var(--ink);border-radius:12px;margin:8px 0;background:#fff;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:10px;padding:10px;border:1.5px solid var(--wood-mid);border-radius:12px;margin:8px 0;background:#fff;cursor:pointer;">
           <input type="checkbox" style="width:auto;margin:0;" ${t.done ? "checked" : ""} onchange="toggleTask(${i})" />
           <span style="${t.done ? "text-decoration:line-through;color:#888;" : ""}">${t.text}</span>
         </label>
@@ -465,7 +585,7 @@
   async function toggleTask(i) {
     currentClient.progress[i].done = !currentClient.progress[i].done;
     renderProgressModal();
-    await apiPost({ action: "updateProgress", code: currentClient.code, progress: currentClient.progress });
+    await apiPost({ action: "updateProgress", code: currentClient.code, progress: currentClient.progress }, "更新進度中...");
   }
 
   function renderLogsHtml(logs, isAdmin = false) {
@@ -476,7 +596,7 @@
       const safeContent = String(l.content || "").replace(/'/g, "\\'").replace(/\n/g, "\\n");
       const safeFileUrl = String(l.fileUrl || "").replace(/'/g, "\\'");
       const delBtn = isAdmin
-        ? `<button class="btn btn-sm" style="background:var(--accent-coral);color:#fff;float:right;margin-left:8px;padding:2px 8px;font-size:0.75rem;" onclick="deleteLogFromAdmin('${l.code}','${safeTime}','${safeSender}','${safeContent}','${safeFileUrl}')">🗑️ 刪除</button>`
+        ? `<button class="btn btn-sm" style="background:var(--accent-coral);color:#fff;float:right;margin-left:8px;padding:2px 8px;font-size:0.75rem;" onclick="deleteLogFromAdmin('${l.code}','${safeTime}','${safeSender}','${safeContent}','${safeFileUrl}', this)">🗑️ 刪除</button>`
         : "";
       return `
         <div class="note-item">
@@ -490,31 +610,43 @@
   }
 
   async function submitMessage() {
+    if (actionLocks.submitMsg) return;
     const content = document.getElementById("msg-input").value.trim();
     const fileInput = document.getElementById("file-input");
     const file = fileInput.files[0];
     if (!content && !file) return alert("請輸入留言或選擇檔案！");
 
-    let fileBase64 = "", fileName = "", mimeType = "";
-    if (file) {
-      fileName = file.name;
-      mimeType = file.type;
-      fileBase64 = await new Promise(r => {
-        const reader = new FileReader();
-        reader.onload = () => r(reader.result);
-        reader.readAsDataURL(file);
-      });
-    }
-    const res = await apiPost({
-      action: "postLog", code: currentClient.code, sender: currentClient.name,
-      logType: file ? "檔案上傳" : "留言", content: content || `上傳了檔案：${fileName}`,
-      fileName, fileBase64, mimeType
-    });
-    if (res.ok) {
-      currentLogs.unshift({ time: res.time, code: currentClient.code, sender: currentClient.name, content: content || `上傳了檔案：${fileName}`, fileUrl: res.fileUrl });
-      document.getElementById("msg-input").value = "";
-      fileInput.value = "";
-      document.getElementById("bot1-logs").innerHTML = renderLogsHtml(currentLogs);
+    actionLocks.submitMsg = true;
+    const btn = document.getElementById("btn-submit-msg");
+    const orig = btn ? btn.innerHTML : "";
+    if (btn) { btn.disabled = true; btn.innerHTML = "⏳ 上傳送出中..."; }
+    try {
+      let fileBase64 = "", fileName = "", mimeType = "";
+      if (file) {
+        fileName = file.name;
+        mimeType = file.type;
+        fileBase64 = await new Promise(r => {
+          const reader = new FileReader();
+          reader.onload = () => r(reader.result);
+          reader.readAsDataURL(file);
+        });
+      }
+      const res = await apiPost({
+        action: "postLog", code: currentClient.code, sender: currentClient.name,
+        logType: file ? "檔案上傳" : "留言", content: content || `上傳了檔案：${fileName}`,
+        fileName, fileBase64, mimeType
+      }, file ? "正在上傳檔案，請勿重複點擊..." : "正在送出留言...");
+      if (res.ok) {
+        currentLogs.unshift({ time: res.time, code: currentClient.code, sender: currentClient.name, content: content || `上傳了檔案：${fileName}`, fileUrl: res.fileUrl });
+        document.getElementById("msg-input").value = "";
+        fileInput.value = "";
+        document.getElementById("bot1-logs").innerHTML = renderLogsHtml(currentLogs);
+      } else {
+        alert("送出失敗：" + (res.msg || "請稍後再試"));
+      }
+    } finally {
+      actionLocks.submitMsg = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = orig; }
     }
   }
 
@@ -523,7 +655,7 @@
   async function openAdminPrompt() {
     const p = prompt("請輸入創辦人管理密碼：");
     if (!p) return;
-    const res = await apiPost({ action: "adminLogin", pass: p });
+    const res = await apiPost({ action: "adminLogin", pass: p }, "正在載入管理後台...");
     if (!res.ok) return alert(res.msg);
     adminPass = p;
     adminClients = res.clients || [];
@@ -573,31 +705,47 @@
   }
 
   async function saveClientFromAdmin() {
+    if (actionLocks.saveClient) return;
     const code = document.getElementById("ed-code").value.trim();
     const name = document.getElementById("ed-name").value.trim();
     if (!code || !name) return alert("請填寫通行碼與客戶稱呼！");
-    const links = document.getElementById("ed-links").value.split("\n").filter(Boolean).map(line => {
-      const [title, url] = line.split("|");
-      return { title: (title || "資源連結").trim(), url: (url || "#").trim() };
-    });
-    const tasks = document.getElementById("ed-tasks").value.split("\n").filter(Boolean).map(t => ({ text: t.trim(), done: false }));
-    const client = {
-      code, name, type: document.getElementById("ed-type").value,
-      showBot1: document.getElementById("ed-b1").checked,
-      showBot2: document.getElementById("ed-b2").checked,
-      showBot3: document.getElementById("ed-b3").checked,
-      showBot4: document.getElementById("ed-b4").checked,
-      notice: document.getElementById("ed-notice").value.trim(),
-      learningLinks: links, progress: tasks
-    };
-    const res = await apiPost({ action: "saveClient", pass: adminPass, client });
-    alert(res.msg || "儲存成功！");
-    const idx = adminClients.findIndex(x => x.code === code);
-    if (idx >= 0) adminClients[idx] = client; else adminClients.push(client);
-    renderAdminList();
+
+    actionLocks.saveClient = true;
+    const btn = document.getElementById("btn-save-client");
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = "⏳ 儲存同步中...";
+    try {
+      const links = document.getElementById("ed-links").value.split("\n").filter(Boolean).map(line => {
+        const [title, url] = line.split("|");
+        return { title: (title || "資源連結").trim(), url: (url || "#").trim() };
+      });
+      const tasks = document.getElementById("ed-tasks").value.split("\n").filter(Boolean).map(t => ({ text: t.trim(), done: false }));
+      const client = {
+        code, name, type: document.getElementById("ed-type").value,
+        showBot1: document.getElementById("ed-b1").checked,
+        showBot2: document.getElementById("ed-b2").checked,
+        showBot3: document.getElementById("ed-b3").checked,
+        showBot4: document.getElementById("ed-b4").checked,
+        notice: document.getElementById("ed-notice").value.trim(),
+        learningLinks: links, progress: tasks
+      };
+      const res = await apiPost({ action: "saveClient", pass: adminPass, client }, "正在儲存客戶房間設定...");
+      if (res.ok) {
+        alert(res.msg || "儲存成功！");
+        const idx = adminClients.findIndex(x => x.code === code);
+        if (idx >= 0) adminClients[idx] = client; else adminClients.push(client);
+        renderAdminList();
+      } else {
+        alert("儲存失敗：" + (res.msg || "請稍後再試"));
+      }
+    } finally {
+      actionLocks.saveClient = false;
+      btn.disabled = false; btn.innerHTML = orig;
+    }
   }
 
   async function postClassLogFromAdmin() {
+    if (actionLocks.postLog) return;
     const code = document.getElementById("ed-code").value.trim();
     const title = document.getElementById("ed-log-title").value.trim();
     const contentText = document.getElementById("ed-log-content").value.trim();
@@ -607,376 +755,279 @@
     if (!code) return alert("請先在左側選取一位客戶，或填寫通行碼！");
     if (!title && !contentText && !file) return alert("請至少填寫標題、內容或附帶檔案！");
 
-    const fullContent = title ? `【${title}】\n${contentText}` : contentText;
-    let fileBase64 = "", fileName = "", mimeType = "";
-    if (file) {
-      fileName = file.name;
-      mimeType = file.type;
-      fileBase64 = await new Promise(r => {
-        const reader = new FileReader();
-        reader.onload = () => r(reader.result);
-        reader.readAsDataURL(file);
-      });
-    }
+    actionLocks.postLog = true;
+    const btn = document.getElementById("btn-post-log");
+    const orig = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = "⏳ 發布上傳中...";
+    try {
+      const fullContent = title ? `【${title}】\n${contentText}` : contentText;
+      let fileBase64 = "", fileName = "", mimeType = "";
+      if (file) {
+        fileName = file.name;
+        mimeType = file.type;
+        fileBase64 = await new Promise(r => {
+          const reader = new FileReader();
+          reader.onload = () => r(reader.result);
+          reader.readAsDataURL(file);
+        });
+      }
 
-    const res = await apiPost({
-      action: "postLog",
-      code: code,
-      sender: "莊云行 (老師)",
-      logType: "上課日誌",
-      content: fullContent,
-      fileName, fileBase64, mimeType
-    });
+      const res = await apiPost({
+        action: "postLog",
+        code: code,
+        sender: "莊云行 (老師)",
+        logType: "上課日誌",
+        content: fullContent,
+        fileName, fileBase64, mimeType
+      }, file ? "正在上傳日誌附件，請勿重複點擊..." : "正在發布上課日誌...");
 
-    if (res.ok) {
-      alert("✅ 上課日誌已成功發布！");
-      const newLog = {
-        time: res.time, code: code, sender: "莊云行 (老師)",
-        type: "上課日誌", content: fullContent, fileUrl: res.fileUrl || ""
-      };
-      adminLogs.unshift(newLog);
-      document.getElementById("ed-log-title").value = "";
-      document.getElementById("ed-log-content").value = "";
-      fileInput.value = "";
-      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
-    } else {
-      alert("發布失敗：" + (res.msg || "請檢查連線"));
+      if (res.ok) {
+        alert("✅ 上課日誌已成功發布！");
+        const newLog = {
+          time: res.time, code: code, sender: "莊云行 (老師)",
+          type: "上課日誌", content: fullContent, fileUrl: res.fileUrl || ""
+        };
+        adminLogs.unshift(newLog);
+        document.getElementById("ed-log-title").value = "";
+        document.getElementById("ed-log-content").value = "";
+        fileInput.value = "";
+        document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
+      } else {
+        alert("發布失敗：" + (res.msg || "請檢查連線"));
+      }
+    } finally {
+      actionLocks.postLog = false;
+      btn.disabled = false; btn.innerHTML = orig;
     }
   }
 
-  async function deleteLogFromAdmin(code, time, sender, content, fileUrl) {
+  async function deleteLogFromAdmin(code, time, sender, content, fileUrl, btnEl) {
+    if (actionLocks.deleteLog) return;
     if (!confirm(`確定要刪除「${sender}」的這則紀錄嗎？\n（若有附帶檔案，也會一併從雲端硬碟移到垃圾桶）`)) return;
-    const res = await apiPost({
-      action: "deleteLog",
-      pass: adminPass,
-      code, time, sender, content, fileUrl
-    });
-    if (res.ok) {
-      alert("✅ " + (res.msg || "已刪除！"));
-      adminLogs = adminLogs.filter(l => !(l.code === code && String(l.time) === String(time) && l.sender === sender && l.content === content));
-      document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
-    } else {
-      alert("刪除失敗：" + (res.msg || "請檢查連線或權限"));
+
+    actionLocks.deleteLog = true;
+    const orig = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = "⏳ 刪除中"; }
+    try {
+      const res = await apiPost({
+        action: "deleteLog",
+        pass: adminPass,
+        code, time, sender, content, fileUrl
+      }, "正在刪除紀錄...");
+      if (res.ok) {
+        alert("✅ " + (res.msg || "已刪除！"));
+        adminLogs = adminLogs.filter(l => !(l.code === code && String(l.time) === String(time) && l.sender === sender && l.content === content));
+        document.getElementById("admin-client-logs").innerHTML = renderLogsHtml(adminLogs.filter(l => l.code === code), true);
+      } else {
+        alert("刪除失敗：" + (res.msg || "請檢查連線或權限"));
+      }
+    } finally {
+      actionLocks.deleteLog = false;
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = orig; }
     }
   }
 </script>
-<!-- ===== 3D 美化外掛：整段貼在原本 </script> 的正下方 ===== -->
-  <style>
-    :root {
-      --bg-sky: #9ec8dc;
-      --bg-cloud: #f7f4e9;
-      --meadow-light: #a9c77f;
-      --meadow-dark: #5f8c58;
-      --wood-light: #efe3cf;
-      --wood-mid: #c8a274;
-      --wood-dark: #5e422e;
-      --ink: #3a2b20;
-      --card: rgba(253, 249, 240, 0.88);
-      --line: rgba(138, 102, 70, 0.35);
-    }
 
-    /* 吉卜力手繪水彩天空與草地背景 */
-    body {
-      position: relative;
-      background:
-        radial-gradient(ellipse 140px 55px at 18% 16%, rgba(255,253,245,0.9) 0%, transparent 72%),
-        radial-gradient(ellipse 180px 65px at 78% 14%, rgba(255,253,245,0.85) 0%, transparent 75%),
-        radial-gradient(ellipse 120px 45px at 52% 24%, rgba(255,253,245,0.7) 0%, transparent 70%),
-        radial-gradient(circle at 86% 10%, rgba(255, 244, 198, 0.75) 0%, transparent 28%),
-        linear-gradient(180deg,
-          #7fb6d4 0%,
-          #a9d2e2 28%,
-          #e8f1e6 50%,
-          #b8d193 64%,
-          #7ea66b 82%,
-          #587f52 100%
-        );
-      background-attachment: fixed;
-      color: var(--ink);
-    }
-
-    /* 背景柔和光點與手繪遠山層次 */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      background:
-        radial-gradient(ellipse 65% 28% at 15% 102%, #4a7248 0%, transparent 70%),
-        radial-gradient(ellipse 75% 32% at 82% 105%, #3f633e 0%, transparent 72%),
-        radial-gradient(circle at 12% 35%, rgba(255,252,235,0.22) 0 180px, transparent 181px);
-    }
-
-    header {
-      background: rgba(253, 249, 240, 0.78);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-bottom: 1.5px solid var(--line);
-      box-shadow: 0 8px 24px rgba(58, 43, 32, 0.1);
-    }
-
-    .brand { color: var(--wood-dark); letter-spacing: 0.03em; }
-
-    .btn {
-      border: 1.5px solid var(--wood-mid);
-      box-shadow: 0 3px 0 rgba(94, 66, 46, 0.25);
-      border-radius: 14px;
-      transition: transform 0.12s, box-shadow 0.12s, filter 0.15s;
-    }
-    .btn:hover { filter: brightness(1.04); }
-    .btn-primary {
-      background: linear-gradient(180deg, #cf8342 0%, #a9622a 100%);
-      border-color: #7d471d;
-      box-shadow: 0 3px 0 #703e18;
-    }
-    .btn-green {
-      background: linear-gradient(180deg, #5d966d 0%, #3d7550 100%);
-      border-color: #2f5b3e;
-      box-shadow: 0 3px 0 #264a32;
-    }
-
-    input, textarea, select {
-      border: 1.5px solid var(--wood-mid);
-      background: rgba(255, 253, 248, 0.94);
-      border-radius: 14px;
-    }
-    :focus-visible { outline: 3px solid #d48c3e; outline-offset: 2px; }
-
-    /* 奶油毛玻璃卡片 */
-    #login-view, .modal, .panel, .welcome-banner {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 2px solid rgba(255, 253, 248, 0.9);
-      box-shadow:
-        0 20px 44px rgba(45, 62, 42, 0.22),
-        0 4px 10px rgba(94, 66, 46, 0.12);
-    }
-
-    /* 登入框寬度加寬，讓 rug.jpg 主視覺更好看 */
-    #login-view {
-      max-width: 520px;
-      padding: 28px;
-      margin: 44px auto;
-    }
-
-    /* 首頁主視覺照片 rug.jpg 樣式（溫馨手繪拍立得風） */
-    .hero-visual {
-      width: 100%;
-      max-height: 270px;
-      object-fit: cover;
-      border-radius: 18px;
-      border: 5px solid #fffdf9;
-      box-shadow: 0 10px 26px rgba(58, 43, 32, 0.22);
-      margin-bottom: 18px;
-      display: block;
-      transition: transform 0.25s ease;
-    }
-    .hero-visual:hover {
-      transform: scale(1.015);
-    }
-
-    /* 森林木屋工作室場景 */
-    .room-canvas {
-      border: 10px solid var(--wood-dark);
-      box-shadow:
-        0 26px 50px rgba(45, 62, 42, 0.28),
-        inset 0 0 46px rgba(94, 66, 46, 0.22);
-      background:
-        radial-gradient(circle at 50% 25%, rgba(255, 248, 220, 0.45) 0%, transparent 55%),
-        linear-gradient(#f0e7d6 0 46%, #6f4e37 46% 47.5%, #9c724d 47.5% 58%, #cfa070 58%);
-      perspective: 1100px;
-      isolation: isolate;
-    }
-    .room-canvas::after {
-      content: "";
-      position: absolute; left: -30%; right: -30%; bottom: 0; height: 42%; z-index: 0; pointer-events: none;
-      background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(74, 53, 37, 0.26) 58px 60px);
-      transform-origin: bottom; transform: perspective(420px) rotateX(48deg);
-    }
-    .room-decor-wall {
-      background: linear-gradient(180deg, #436650 0%, #34523f 100%);
-      border-color: #825b3d;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
-    }
-
-    /* 3D 互動 Bot 卡片 */
-    .bot-station {
-      --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%;
-      transform-style: preserve-3d;
-      border: 1.5px solid rgba(255, 253, 248, 0.9);
-      margin-top: 100px;
-      background: radial-gradient(circle at var(--mx) var(--my), #ffffff, #f5ecdc 72%);
-      transform: rotateX(var(--rx)) rotateY(var(--ry));
-      box-shadow: 0 8px 0 #c9a77c, 0 22px 30px rgba(74, 53, 37, 0.25);
-      transition: transform .15s, box-shadow .2s;
-    }
-    .bot-station:hover, .bot-station:focus-visible {
-      transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px);
-      box-shadow: 0 8px 0 #c87d32, 0 34px 36px rgba(74, 53, 37, 0.3);
-    }
-    .bot-bubble { transform: translateX(-50%) translateZ(45px); background: rgba(58, 43, 32, 0.92); }
-    .bot-avatar { width: 100%; height: 170px; transform: translateZ(35px); }
-    .bot-avatar canvas { width: 100% !important; height: 100% !important; display: block; }
-    .bot-title, .bot-desc { transform: translateZ(20px); }
-    .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
-    .link-card { border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--line); gap: 10px; }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bot-station, .hero-visual { transition: none; transform: none !important; }
-    }
-  </style>
-
-  <script>
-    // 卡片傾斜與鍵盤操作
-    document.querySelectorAll(".bot-station").forEach(card => {
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); }
-      });
-      card.addEventListener("pointermove", e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--ry", (x - .5) * 18 + "deg");
-        card.style.setProperty("--rx", (.5 - y) * 14 + "deg");
-        card.style.setProperty("--mx", x * 100 + "%");
-        card.style.setProperty("--my", y * 100 + "%");
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
-      });
+<!-- ===== 3D 工作室外掛 v2 ===== -->
+<script>
+  // 卡片傾斜與鍵盤操作
+  document.querySelectorAll(".bot-station").forEach(card => {
+    card.tabIndex = 0; card.setAttribute("role", "button");
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--ry", (x - .5) * 18 + "deg"); card.style.setProperty("--rx", (.5 - y) * 14 + "deg");
+      card.style.setProperty("--mx", x * 100 + "%"); card.style.setProperty("--my", y * 100 + "%");
     });
+    card.addEventListener("pointerleave", () => { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+  });
+</script>
 
-    // 修正：後台儲存時保留客戶已勾選的進度
-    if (typeof apiPost === "function") {
-      const originalApiPost = apiPost;
-      apiPost = function (payload) {
-        if (payload.action === "saveClient" && typeof adminClients !== "undefined") {
-          const old = adminClients.find(c => c.code === payload.client.code);
-          const done = new Set((old?.progress || []).filter(t => t.done).map(t => t.text));
-          payload.client.progress.forEach(t => t.done = done.has(t.text));
-        }
-        return originalApiPost(payload);
-      };
-    }
-  </script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
-  <script type="importmap">
-  { "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
-  } }
-  </script>
-  <script type="module">
-    import * as THREE from "three";
-    import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const COLORS = [0xd97736, 0x3b7a57, 0x4a7c9b, 0xc96255];
+const std = (c, r = .5) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+const rbox = (w, h, d, r = .04) => new RoundedBoxGeometry(w, h, d, 3, r);
 
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const bots = [0xd97736, 0x3b7a57, 0x4a7c9b, 0xc96255].map((color, i) => {
-      const card = document.getElementById("bot-card-" + (i + 1));
-      if (!card) return null;
-      const holder = card.querySelector(".bot-avatar");
-      let renderer;
-      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-      catch { return null; } // 不支援 3D 時保留原本 SVG 插畫
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      holder.replaceChildren(renderer.domElement);
+function makeBot(i) {
+  const bot = new THREE.Group();
+  const body = std(COLORS[i], .45), dark = std(0x2b211a), gold = std(0xf4a261), cream = std(0xfaf3e8);
+  const add = (g, m, x, y, z = 0, p = bot) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+  add(rbox(.6, .55, .45, .1), body, 0, .58);
+  add(rbox(.82, .64, .6, .16), body, 0, 1.24);
+  add(rbox(.62, .38, .04, .02), std(0x12161d), 0, 1.24, .31);
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9fbff });
+  const eyes = [-.13, .13].map(x => add(rbox(.09, .13, .02, .008), eyeMat, x, 1.27, .34));
+  add(rbox(.14, .03, .02, .008), eyeMat, 0, 1.13, .34);
+  const arms = [-1, 1].map(s => {
+    const a = new THREE.Group(); a.position.set(s * .39, .76, 0); bot.add(a);
+    add(rbox(.13, .42, .14), body, 0, -.18, 0, a);
+    add(new THREE.SphereGeometry(.085, 16, 16), dark, 0, -.43, 0, a);
+    return a;
+  });
+  [-.15, .15].forEach(x => add(rbox(.2, .26, .24), dark, x, .16));
+  add(new THREE.CylinderGeometry(.68, .68, .05, 32), cream, 0, 0);
+  let flag = null;
+  if (i === 0) { add(new THREE.CylinderGeometry(.02, .02, .22), dark, 0, 1.66); add(new THREE.SphereGeometry(.09, 16, 16), gold, 0, 1.8); }
+  else if (i === 1) { add(rbox(.46, .14, .4), dark, 0, 1.61); add(rbox(.86, .05, .7, .015), dark, 0, 1.71).rotation.y = .3; }
+  else if (i === 2) { [.68, .48].forEach(y => { add(rbox(.4, .14, .03, .01), cream, 0, y, .23); add(rbox(.14, .03, .02, .008), dark, 0, y, .26); }); }
+  else { flag = new THREE.Group(); flag.position.set(.62, .4, 0); bot.add(flag); add(new THREE.CylinderGeometry(.02, .02, .9), dark, 0, .45, 0, flag); add(rbox(.3, .2, .03, .01), gold, .16, .79, 0, flag); }
+  bot.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return { bot, eyes, arms, flag };
+}
+function animateBot(b, t, i, active, blinkOn = true) {
+  b.bot.position.y = Math.sin(t * 2 + i) * .035 + (active ? Math.abs(Math.sin(t * 6)) * .08 : 0);
+  b.arms[1].rotation.z = active ? 2.4 + Math.sin(t * 10) * .3 : .08;
+  b.arms[0].rotation.z = -.08;
+  if (b.flag) b.flag.rotation.z = active ? Math.sin(t * 8) * .25 : 0;
+  const blink = blinkOn && !still && (t + i * 1.3) % 4 > 3.85 ? .1 : 1;
+  b.eyes.forEach(e => e.scale.y = blink);
+}
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(32, 1, .1, 20);
-      camera.position.set(0, 1.3, 4.3);
-      camera.lookAt(0, .85, 0);
-      scene.add(new THREE.HemisphereLight(0xfff5e4, 0x8a6446, 2));
-      const sun = new THREE.DirectionalLight(0xffe6c2, 1.8);
-      sun.position.set(2, 4, 3);
-      scene.add(sun);
+const cards = COLORS.map((_, i) => {
+  const card = document.getElementById("bot-card-" + (i + 1)); if (!card) return null;
+  const holder = card.querySelector(".bot-avatar");
+  let r; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return null; }
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); holder.replaceChildren(r.domElement);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 20);
+  cam.position.set(0, 1.3, 4.3); cam.lookAt(0, .85, 0);
+  scene.add(new THREE.HemisphereLight(0xfff5e4, 0x8a6446, 2));
+  const sun = new THREE.DirectionalLight(0xffe6c2, 1.8); sun.position.set(2, 4, 3); scene.add(sun);
+  const b = makeBot(i); scene.add(b.bot);
+  const s = { card, holder, r, scene, cam, b, hover: false, size: "" };
+  card.addEventListener("pointerenter", () => s.hover = true); card.addEventListener("pointerleave", () => s.hover = false);
+  card.addEventListener("focus", () => s.hover = true); card.addEventListener("blur", () => s.hover = false);
+  return s;
+}).filter(Boolean);
 
-      const bot = new THREE.Group();
-      scene.add(bot);
-      const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .45 });
-      const body = mat(color), dark = mat(0x2b211a), gold = mat(0xf4a261);
-      const add = (geo, m, x, y, z = 0, parent = bot) => {
-        const o = new THREE.Mesh(geo, m);
-        o.position.set(x, y, z);
-        parent.add(o);
-        return o;
-      };
-      const box = (w, h, d, r = .04) => new RoundedBoxGeometry(w, h, d, 3, r);
+const login = document.getElementById("login-view");
+let R = null;
+try { R = new THREE.WebGLRenderer({ antialias: true }); } catch { R = null; }
+let S = null;
+if (R) {
+  R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+  R.domElement.id = "studio3d"; document.body.prepend(R.domElement);
 
-      add(box(.6, .55, .45, .1), body, 0, .58);
-      add(box(.82, .64, .6, .16), body, 0, 1.24);
-      add(box(.62, .38, .04, .02), mat(0x12161d), 0, 1.24, .31);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9fbff });
-      const eyes = [-.13, .13].map(x => add(box(.09, .13, .02, .008), eyeMat, x, 1.27, .34));
-      add(box(.14, .03, .02, .008), eyeMat, 0, 1.13, .34);
-      const arms = [-1, 1].map(s => {
-        const arm = new THREE.Group();
-        arm.position.set(s * .39, .76, 0);
-        bot.add(arm);
-        add(box(.13, .42, .14), body, 0, -.18, 0, arm);
-        add(new THREE.SphereGeometry(.085, 16, 16), dark, 0, -.43, 0, arm);
-        return arm;
-      });
-      [-.15, .15].forEach(x => add(box(.2, .26, .24), dark, x, .16));
-      const disc = add(new THREE.CylinderGeometry(.68, .68, .05, 32), mat(0xfaf3e8), 0, 0);
-      disc.receiveShadow = true;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf4e8d2); scene.fog = new THREE.Fog(0xf4e8d2, 16, 30);
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 60);
 
-      let flagGroup = null;
-      // 每位 Bot 的專屬配件
-      if (i === 0) { // 天線
-        add(new THREE.CylinderGeometry(.02, .02, .22), dark, 0, 1.66);
-        add(new THREE.SphereGeometry(.09, 16, 16), gold, 0, 1.8);
-      } else if (i === 1) { // 學士帽
-        add(box(.46, .14, .4), dark, 0, 1.61);
-        add(box(.86, .05, .7, .015), dark, 0, 1.71).rotation.y = .3;
-      } else if (i === 2) { // 檔案抽屜
-        [.68, .48].forEach(y => add(box(.4, .14, .03, .01), mat(0xfaf3e8), 0, y, .23));
-        [.68, .48].forEach(y => add(box(.14, .03, .02, .008), dark, 0, y, .26));
-      } else { // 進度旗（加上群組方便動畫揮動）
-        flagGroup = new THREE.Group();
-        flagGroup.position.set(.62, .4, 0);
-        bot.add(flagGroup);
-        add(new THREE.CylinderGeometry(.02, .02, .9), dark, 0, .45, 0, flagGroup);
-        add(box(.3, .2, .03, .01), gold, .16, .79, 0, flagGroup);
-      }
+  scene.add(new THREE.HemisphereLight(0xfff3de, 0x9a7a58, 1.5));
+  const sun = new THREE.DirectionalLight(0xffe2b8, 2.2); sun.position.set(-4, 7, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -6, near: 1, far: 25 });
+  sun.shadow.bias = -.0005; scene.add(sun);
+  const lamp = new THREE.PointLight(0xffc27a, 18, 14, 1.6); lamp.position.set(0, 4.6, -1); scene.add(lamp);
 
-      const state = { card, holder, renderer, scene, camera, bot, arms, eyes, flagGroup, hover: false, size: "" };
-      card.addEventListener("pointerenter", () => state.hover = true);
-      card.addEventListener("pointerleave", () => state.hover = false);
-      card.addEventListener("focus", () => state.hover = true);
-      card.addEventListener("blur", () => state.hover = false);
-      return state;
-    }).filter(Boolean);
+  const canvasTex = (w, h, draw, rep) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
+  const mesh = (g, m, x, y, z, shadow = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; scene.add(o); return o; };
 
-    function animate(time) {
-      requestAnimationFrame(animate);
-      const t = still ? 0 : time / 1000;
-      bots.forEach((b, i) => {
-        const w = b.holder.clientWidth, h = b.holder.clientHeight;
-        if (!w) return; // 卡片隱藏時不繪製
-        if (b.size !== w + "x" + h) {
-          b.size = w + "x" + h;
-          b.renderer.setSize(w, h, false);
-          b.camera.aspect = w / h;
-          b.camera.updateProjectionMatrix();
-        }
-        const active = b.hover && !still;
-        b.bot.position.y = Math.sin(t * 2 + i) * .035 + (active ? Math.abs(Math.sin(t * 6)) * .08 : 0);
-        b.bot.rotation.y = Math.sin(t * .8 + i) * .35;
-        b.arms[1].rotation.z = active ? 2.4 + Math.sin(t * 10) * .3 : .08; // 滑過時揮手
-        b.arms[0].rotation.z = -.08;
-        if (b.flagGroup) {
-          b.flagGroup.rotation.z = active ? Math.sin(t * 8) * .25 : 0; // 滑過時揮旗
-        }
-        const blink = !still && (t + i * 1.3) % 4 > 3.85 ? .1 : 1;
-        b.eyes.forEach(e => e.scale.y = blink);
-        b.renderer.render(b.scene, b.camera);
-      });
-    }
-    animate(0);
-  </script>
+  const floorTex = canvasTex(512, 512, (g, w, h) => {
+    for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(${30 + (i % 3) * 2}, ${42 + (i % 4) * 3}%, ${58 + (i % 3) * 3}%)`; g.fillRect(i * 64, 0, 64, h); g.fillStyle = "rgba(94,62,36,.35)"; g.fillRect(i * 64, 0, 2, h); for (let k = 0; k < 6; k++) g.fillRect(i * 64, ((i * 97 + k * 173) % h), 64, 1); }
+  }, [8, 6]);
+  const floor = mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .8 }), 0, 0, 5, false);
+  floor.rotation.x = -Math.PI / 2;
+
+  mesh(new THREE.PlaneGeometry(40, 14), std(0xf2e5cc, .95), 0, 7, -5, false);
+  mesh(new THREE.BoxGeometry(40, 2, .2), std(0xd8b78a, .8), 0, 1, -4.9, false);
+  mesh(new THREE.BoxGeometry(40, .12, .28), std(0x8c6239, .7), 0, 2.05, -4.85, false);
+
+  const skyTex = canvasTex(256, 192, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#7fb6d9"); gr.addColorStop(.7, "#cfe6ee"); gr.addColorStop(1, "#f4f2df"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,.9)"; [[60, 50, 38, 14], [170, 38, 46, 16], [120, 78, 30, 10]].forEach(([x, y, a, b]) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); });
+    g.fillStyle = "#8fba73"; g.beginPath(); g.ellipse(60, 200, 150, 60, 0, 0, 7); g.fill();
+    g.fillStyle = "#6c9d5e"; g.beginPath(); g.ellipse(210, 205, 140, 50, 0, 0, 7); g.fill();
+  });
+  [-4.6, 4.6].forEach(x => {
+    mesh(new THREE.BoxGeometry(3.2, 2.6, .12), std(0x8c6239, .6), x, 4.6, -4.85);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.3), new THREE.MeshBasicMaterial({ map: skyTex })); glass.position.set(x, 4.6, -4.77); scene.add(glass);
+    mesh(new THREE.BoxGeometry(.08, 2.3, .06), std(0x8c6239), x, 4.6, -4.72, false);
+    mesh(new THREE.BoxGeometry(2.9, .08, .06), std(0x8c6239), x, 4.6, -4.72, false);
+  });
+
+  const signTex = canvasTex(512, 160, (g, w, h) => {
+    g.fillStyle = "#9c6b43"; g.fillRect(0, 0, w, h); g.strokeStyle = "#5e422e"; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10);
+    g.fillStyle = "#fff6e0"; g.font = "700 54px 'Zen Maru Gothic','Noto Sans TC',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("應手建圍工作室", w / 2, h / 2 + 2);
+  });
+  mesh(new THREE.PlaneGeometry(4, 1.25), new THREE.MeshStandardMaterial({ map: signTex, roughness: .7 }), 0, 4.9, -4.75, false);
+
+  const rug = mesh(new THREE.CylinderGeometry(4.4, 4.4, .03, 64), std(0xc96255, .95), 0, .02, 0.3, false); rug.receiveShadow = true;
+  mesh(new THREE.CylinderGeometry(3.8, 3.8, .035, 64), std(0xf3e2c0, .95), 0, .025, 0.3, false);
+  mesh(new THREE.CylinderGeometry(3.3, 3.3, .04, 64), std(0xe2a35a, .95), 0, .03, 0.3, false);
+
+  const plant = (x, z, s = 1) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(.4, .3, .6, 20), std(0xb8683f)); pot.position.y = .3; pot.castShadow = true; g.add(pot);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, leaf = new THREE.Mesh(new THREE.SphereGeometry(.3, 14, 14), std(k % 2 ? 0x5b8c4e : 0x78a85c, .8)); leaf.scale.set(.8, 1.7, .5); leaf.position.set(Math.cos(a) * .22, 1.0 + (k % 3) * .12, Math.sin(a) * .22); leaf.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); leaf.castShadow = true; g.add(leaf); }
+    return g;
+  };
+  plant(-7.2, -3.2, 1.3); plant(7.2, -3.2, 1.3); plant(-1.7, -3.6, .8); plant(1.7, -3.6, .8);
+
+  mesh(new THREE.CylinderGeometry(.015, .015, 2.2), std(0x2b211a), 0, 6.3, -1, false);
+  mesh(new THREE.ConeGeometry(.55, .45, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xd98d3b, side: THREE.DoubleSide, roughness: .6 }), 0, 5.1, -1, false);
+  mesh(new THREE.SphereGeometry(.16, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffe3a8 }), 0, 4.95, -1, false);
+
+  const spots = [[-5.2, .5], [-3, -1.2], [3, -1.2], [5.2, .5]];
+  const sceneBots = spots.map(([x, z], i) => {
+    const b = makeBot(i); b.bot.scale.setScalar(1.45); b.bot.position.set(x, 0, z); b.base = x * -.07; scene.add(b.bot);
+    b.home = new THREE.Vector3(x, 0, z); b.nextWave = 2 + i * 1.7; b.waveUntil = 0; return b;
+  });
+
+  const N = 120, pos = new Float32Array(N * 3);
+  for (let k = 0; k < N; k++) pos.set([(Math.random() - .5) * 16, Math.random() * 7, (Math.random() - .5) * 9 - 1], k * 3);
+  const motes = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({ color: 0xfff1c9, size: .06, transparent: true, opacity: .75, depthWrite: false }));
+  scene.add(motes);
+
+  S = { scene, cam, sceneBots, motes, size: "" };
+}
+
+const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
+addEventListener("pointermove", e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; });
+
+function frame(time) {
+  requestAnimationFrame(frame);
+  const t = still ? 0 : time / 1000;
+  const inLogin = login && login.style.display !== "none";
+  document.body.classList.toggle("in-app", !inLogin);
+
+  if (S && inLogin) {
+    const w = innerWidth, h = innerHeight;
+    if (S.size !== w + "x" + h) { S.size = w + "x" + h; R.setSize(w, h, false); S.cam.aspect = w / h; S.cam.fov = w / h < .9 ? 58 : 40; S.cam.updateProjectionMatrix(); }
+    ptr.x += (ptr.tx - ptr.x) * .05; ptr.y += (ptr.ty - ptr.y) * .05;
+    const back = w / h < .9 ? 17 : 12.5;
+    S.cam.position.set(ptr.x * .8, 3.1 - ptr.y * .25, back);
+    S.cam.lookAt(0, 2.2, 0);
+    S.sceneBots.forEach((b, i) => {
+      if (t > b.nextWave) { b.waveUntil = t + 2.2; b.nextWave = t + 5 + Math.random() * 5; }
+      animateBot(b, t, i, t < b.waveUntil, true);
+      const look = b.base + ptr.x * .6;
+      b.bot.rotation.y += (look - b.bot.rotation.y) * .08;
+    });
+    const p = S.motes.geometry.attributes.position;
+    for (let k = 0; k < p.count; k++) { let y = p.getY(k) + .003; if (y > 7) y = 0; p.setY(k, y); p.setX(k, p.getX(k) + Math.sin(t + k) * .0008); }
+    p.needsUpdate = true;
+    R.render(S.scene, S.cam);
+  }
+
+  cards.forEach((c, i) => {
+    const w = c.holder.clientWidth, h = c.holder.clientHeight; if (!w) return;
+    if (c.size !== w + "x" + h) { c.size = w + "x" + h; c.r.setSize(w, h, false); c.cam.aspect = w / h; c.cam.updateProjectionMatrix(); }
+    c.b.bot.rotation.y = Math.sin(t * .8 + i) * .35;
+    animateBot(c.b, t, i, c.hover && !still);
+    c.r.render(c.scene, c.cam);
+  });
+}
+frame(0);
+</script>
 </body>
 </html>
