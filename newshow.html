@@ -139,6 +139,7 @@
 
 <!-- 1. 登入入口 -->
 <div id="login-view">
+  <img src="主視覺.png" alt="AI 應手建圍辦公室 主視覺" class="hero-visual" onerror="this.style.display='none'" />
   <h2>歡迎來到應手建圍工作室</h2>
   <p style="font-size:0.9rem;color:#6e5a49;">請輸入您的專屬通行碼，進入您的手繪互動小房間</p>
   <input type="text" id="client-code-input" placeholder="例如：wang-101" />
@@ -698,6 +699,17 @@
     /* 優化：讓內部 3D 圖層不攔截點擊，確保整張卡片好點不閃爍 */
     .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
     .link-card { border:1px solid var(--line); box-shadow:0 3px 0 var(--line); gap:10px; }
+    /* 首頁主視覺圖片 */
+    .hero-visual {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1.5px solid var(--wood-mid);
+      box-shadow: 0 8px 20px rgba(74, 53, 37, .12);
+      margin-bottom: 18px;
+      display: block;
+    }
     @media (prefers-reduced-motion:reduce) { .bot-station { transition:none; transform:none!important; } }
   </style>
 
