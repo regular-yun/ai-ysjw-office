@@ -16,20 +16,24 @@
       --accent-blue: #4e7ea8;
       --accent-amber: #d98d3b;
       --accent-coral: #c96255;
-      --card: rgba(253, 249, 240, .86);
+      --card: rgba(253, 249, 240, .88);
       --line: rgba(138, 102, 70, .35);
     }
+
+    /* 修正原本漏掉的 * 號 */
     * { box-sizing: border-box; font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif; }
+
     body {
       margin: 0; background: var(--bg-cream); color: var(--ink);
       min-height: 100vh; display: flex; flex-direction: column;
       background-image: radial-gradient(#e5d5bc 1px, transparent 1px);
       background-size: 20px 20px;
     }
+
     header {
       position: relative; z-index: 2;
       padding: 12px 24px;
-      background: rgba(253, 249, 240, .78);
+      background: rgba(253, 249, 240, .82);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1.5px solid var(--line);
@@ -79,8 +83,8 @@
     #studio3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
     body.in-app #studio3d { display: none; }
 
-    /* 客戶虛擬工作室場景 */
-    #studio-view { position: relative; z-index: 1; display: none; flex: 1; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
+    /* 客戶虛擬工作室場景（改為 Flex 流動排版，徹底解決黑板與字卡重疊） */
+    #studio-view { position: relative; z-index: 1; display: none; flex: 1; padding: 20px; max-width: 1120px; width: 100%; margin: 0 auto; }
     .welcome-banner {
       border-radius: 18px; padding: 12px 20px; margin-bottom: 18px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
@@ -90,42 +94,68 @@
       border: 10px solid var(--wood-dark); border-radius: 28px; overflow: hidden;
       box-shadow: 0 26px 50px rgba(45, 62, 42, .28), inset 0 0 46px rgba(94, 66, 46, .22);
       background: linear-gradient(#f0e7d6 0 46%, #6f4e37 46% 47.5%, #9c724d 47.5% 58%, #cfa070 58%);
-      padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 20px; align-items: end; perspective: 1100px; isolation: isolate;
+      padding: 28px 22px 36px;
+      display: flex; flex-direction: column; gap: 36px;
+      perspective: 1100px; isolation: isolate;
     }
+    /* 黑板不再用 position: absolute，改為獨立區塊置中，文字再多也不會蓋到卡片 */
     .room-decor-wall {
-      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+      position: relative; z-index: 2;
+      align-self: center;
       background: linear-gradient(180deg, #436650, #34523f); color: #f6f2e4;
-      border: 6px solid #825b3d; border-radius: 10px;
-      padding: 10px 24px; font-size: 0.95rem; max-width: 85%; text-align: center;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, .2); z-index: 1;
+      border: 6px solid #825b3d; border-radius: 12px;
+      padding: 12px 24px; font-size: 0.98rem; line-height: 1.55;
+      max-width: 92%; width: fit-content; min-width: min(100%, 300px); text-align: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, .22);
+      word-break: break-word;
+    }
+    /* 獨立的 Bot 卡片網格：電腦自動並排、手機自動單欄，間距寬鬆 */
+    .bot-grid {
+      position: relative; z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 32px 22px;
+      align-items: stretch;
+      padding-top: 10px;
     }
     .bot-station {
       --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%;
-      position: relative; z-index: 2; margin-top: 100px;
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center;
       transform-style: preserve-3d;
       border: 1.5px solid rgba(255, 253, 248, .9); border-radius: 22px;
-      padding: 16px 12px; text-align: center; cursor: pointer;
+      padding: 26px 14px 18px; text-align: center; cursor: pointer;
       background: radial-gradient(circle at var(--mx) var(--my), #fff, #f5ecdc 72%);
       transform: rotateX(var(--rx)) rotateY(var(--ry));
       box-shadow: 0 8px 0 #c9a77c, 0 22px 30px rgba(74, 53, 37, .25);
       transition: transform .15s, box-shadow .2s;
     }
     .bot-station:hover, .bot-station:focus-visible {
-      transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px);
+      transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px);
       box-shadow: 0 8px 0 #c87d32, 0 34px 36px rgba(74, 53, 37, .3);
     }
     .bot-bubble {
-      position: absolute; top: -18px; left: 50%;
+      position: absolute; top: -15px; left: 50%;
       transform: translateX(-50%) translateZ(45px);
-      background: rgba(58, 43, 32, .92); color: #fff; font-size: 0.78rem;
-      padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+      background: rgba(58, 43, 32, .94); color: #fff; font-size: 0.78rem;
+      padding: 4px 12px; border-radius: 99px; white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
     }
-    .bot-avatar { width: 100%; height: 170px; margin: 4px auto; transform: translateZ(35px); }
+    .bot-avatar { width: 100%; height: 155px; margin: 4px auto; transform: translateZ(35px); }
     .bot-avatar canvas { width: 100% !important; height: 100% !important; display: block; }
     .bot-title { font-weight: 700; font-size: 1.05rem; margin-top: 6px; transform: translateZ(20px); }
-    .bot-desc { font-size: 0.82rem; color: #6e5a49; margin-top: 4px; transform: translateZ(20px); }
+    .bot-desc { font-size: 0.85rem; color: #6e5a49; margin-top: 6px; line-height: 1.45; transform: translateZ(20px); }
     .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
+
+    /* 手機版微調 */
+    @media (max-width: 600px) {
+      #studio-view { padding: 12px; }
+      .room-canvas { border-width: 6px; padding: 20px 14px 28px; gap: 30px; }
+      .bot-grid { grid-template-columns: 1fr; gap: 30px; }
+      .bot-avatar { height: 140px; }
+      header { padding: 10px 14px; }
+      .brand { font-size: 1.05rem; }
+    }
 
     /* 彈窗 Modal */
     .modal-backdrop {
@@ -163,7 +193,7 @@
     .checkbox-group label { display: flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
     .checkbox-group input { width: auto; margin: 0; }
 
-    /* 雲端同步提示條（防重複點擊視覺回饋） */
+    /* 雲端同步提示條 */
     #sync-toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 999;
       background: rgba(58, 43, 32, .94); color: #fffdf9;
@@ -216,73 +246,75 @@
   <div class="room-canvas">
     <div class="room-decor-wall" id="room-notice-board">📌 載入公告中...</div>
 
-    <!-- Bot 1: 專案助理 -->
-    <div class="bot-station" id="bot-card-1" onclick="openBotModal(1)">
-      <div class="bot-bubble">留言・傳照片</div>
-      <div class="bot-avatar">
-        <svg viewBox="0 0 120 120">
-          <rect x="25" y="45" width="70" height="58" rx="22" fill="#ffd89c" stroke="#3c2f24" stroke-width="4"/>
-          <circle cx="48" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
-          <circle cx="72" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
-          <line x1="55" y1="70" x2="65" y2="70" stroke="#3c2f24" stroke-width="3"/>
-          <path d="M52 84 Q60 90 68 84" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
-          <rect x="56" y="25" width="8" height="20" fill="#c96255" stroke="#3c2f24" stroke-width="3"/>
-          <circle cx="60" cy="22" r="6" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
-        </svg>
+    <div class="bot-grid">
+      <!-- Bot 1: 專案助理 -->
+      <div class="bot-station" id="bot-card-1" onclick="openBotModal(1)">
+        <div class="bot-bubble">留言・傳照片</div>
+        <div class="bot-avatar">
+          <svg viewBox="0 0 120 120">
+            <rect x="25" y="45" width="70" height="58" rx="22" fill="#ffd89c" stroke="#3c2f24" stroke-width="4"/>
+            <circle cx="48" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+            <circle cx="72" cy="70" r="7" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+            <line x1="55" y1="70" x2="65" y2="70" stroke="#3c2f24" stroke-width="3"/>
+            <path d="M52 84 Q60 90 68 84" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+            <rect x="56" y="25" width="8" height="20" fill="#c96255" stroke="#3c2f24" stroke-width="3"/>
+            <circle cx="60" cy="22" r="6" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="bot-title">專案助理 Bot</div>
+        <div class="bot-desc">看公告、貼便利貼留言與上傳檔案</div>
       </div>
-      <div class="bot-title">專案助理 Bot</div>
-      <div class="bot-desc">看公告、貼便利貼留言與上傳檔案</div>
-    </div>
 
-    <!-- Bot 2: 學習歷程 -->
-    <div class="bot-station" id="bot-card-2" onclick="openBotModal(2)">
-      <div class="bot-bubble">講義・連結</div>
-      <div class="bot-avatar">
-        <svg viewBox="0 0 120 120">
-          <rect x="25" y="42" width="70" height="60" rx="20" fill="#b7dfc5" stroke="#3c2f24" stroke-width="4"/>
-          <circle cx="46" cy="68" r="5" fill="#3c2f24"/>
-          <circle cx="74" cy="68" r="5" fill="#3c2f24"/>
-          <path d="M52 82 Q60 88 68 82" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
-          <rect x="35" y="26" width="50" height="14" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="3"/>
-          <path d="M25 32 L60 18 L95 32 L60 42 Z" fill="#3c2f24"/>
-        </svg>
+      <!-- Bot 2: 學習歷程 -->
+      <div class="bot-station" id="bot-card-2" onclick="openBotModal(2)">
+        <div class="bot-bubble">講義・連結</div>
+        <div class="bot-avatar">
+          <svg viewBox="0 0 120 120">
+            <rect x="25" y="42" width="70" height="60" rx="20" fill="#b7dfc5" stroke="#3c2f24" stroke-width="4"/>
+            <circle cx="46" cy="68" r="5" fill="#3c2f24"/>
+            <circle cx="74" cy="68" r="5" fill="#3c2f24"/>
+            <path d="M52 82 Q60 88 68 82" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+            <rect x="35" y="26" width="50" height="14" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="3"/>
+            <path d="M25 32 L60 18 L95 32 L60 42 Z" fill="#3c2f24"/>
+          </svg>
+        </div>
+        <div class="bot-title">學習歷程 Bot</div>
+        <div class="bot-desc">查看您的專屬教材、講義與雲端文件</div>
       </div>
-      <div class="bot-title">學習歷程 Bot</div>
-      <div class="bot-desc">查看您的專屬教材、講義與雲端文件</div>
-    </div>
 
-    <!-- Bot 3: 資料庫 -->
-    <div class="bot-station" id="bot-card-3" onclick="openBotModal(3)">
-      <div class="bot-bubble">歷史檔案櫃</div>
-      <div class="bot-avatar">
-        <svg viewBox="0 0 120 120">
-          <rect x="22" y="38" width="76" height="64" rx="14" fill="#bfd8ee" stroke="#3c2f24" stroke-width="4"/>
-          <rect x="34" y="52" width="52" height="18" rx="6" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
-          <circle cx="50" cy="61" r="4" fill="#3c2f24"/>
-          <circle cx="70" cy="61" r="4" fill="#3c2f24"/>
-          <rect x="42" y="80" width="36" height="10" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="2.5"/>
-          <path d="M35 38 L45 26 L75 26 L85 38" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
-        </svg>
+      <!-- Bot 3: 資料庫 -->
+      <div class="bot-station" id="bot-card-3" onclick="openBotModal(3)">
+        <div class="bot-bubble">歷史檔案櫃</div>
+        <div class="bot-avatar">
+          <svg viewBox="0 0 120 120">
+            <rect x="22" y="38" width="76" height="64" rx="14" fill="#bfd8ee" stroke="#3c2f24" stroke-width="4"/>
+            <rect x="34" y="52" width="52" height="18" rx="6" fill="#fff" stroke="#3c2f24" stroke-width="3"/>
+            <circle cx="50" cy="61" r="4" fill="#3c2f24"/>
+            <circle cx="70" cy="61" r="4" fill="#3c2f24"/>
+            <rect x="42" y="80" width="36" height="10" rx="4" fill="#4e7ea8" stroke="#3c2f24" stroke-width="2.5"/>
+            <path d="M35 38 L45 26 L75 26 L85 38" fill="#ffd89c" stroke="#3c2f24" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="bot-title">資料庫 Bot</div>
+        <div class="bot-desc">瀏覽所有已上傳的照片與歷史檔案</div>
       </div>
-      <div class="bot-title">資料庫 Bot</div>
-      <div class="bot-desc">瀏覽所有已上傳的照片與歷史檔案</div>
-    </div>
 
-    <!-- Bot 4: 目前進度彙報 -->
-    <div class="bot-station" id="bot-card-4" onclick="openBotModal(4)">
-      <div class="bot-bubble">勾選進度</div>
-      <div class="bot-avatar">
-        <svg viewBox="0 0 120 120">
-          <rect x="26" y="44" width="68" height="58" rx="22" fill="#f7c6c0" stroke="#3c2f24" stroke-width="4"/>
-          <circle cx="48" cy="69" r="5" fill="#3c2f24"/>
-          <circle cx="72" cy="69" r="5" fill="#3c2f24"/>
-          <path d="M50 83 Q60 91 70 83" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
-          <line x1="88" y1="20" x2="88" y2="55" stroke="#3c2f24" stroke-width="4"/>
-          <path d="M88 20 L110 28 L88 36 Z" fill="#d98d3b" stroke="#3c2f24" stroke-width="2.5"/>
-        </svg>
+      <!-- Bot 4: 目前進度彙報 -->
+      <div class="bot-station" id="bot-card-4" onclick="openBotModal(4)">
+        <div class="bot-bubble">勾選進度</div>
+        <div class="bot-avatar">
+          <svg viewBox="0 0 120 120">
+            <rect x="26" y="44" width="68" height="58" rx="22" fill="#f7c6c0" stroke="#3c2f24" stroke-width="4"/>
+            <circle cx="48" cy="69" r="5" fill="#3c2f24"/>
+            <circle cx="72" cy="69" r="5" fill="#3c2f24"/>
+            <path d="M50 83 Q60 91 70 83" fill="none" stroke="#3c2f24" stroke-width="3" stroke-linecap="round"/>
+            <line x1="88" y1="20" x2="88" y2="55" stroke="#3c2f24" stroke-width="4"/>
+            <path d="M88 20 L110 28 L88 36 Z" fill="#d98d3b" stroke="#3c2f24" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="bot-title">目前進度彙報 Bot</div>
+        <div class="bot-desc">查看進度條並回報已完成的任務</div>
       </div>
-      <div class="bot-title">目前進度彙報 Bot</div>
-      <div class="bot-desc">查看進度條並回報已完成的任務</div>
     </div>
   </div>
 </div>
@@ -374,7 +406,6 @@
   let adminClients = [];
   let adminLogs = [];
 
-  // 防止延遲時重複點擊 / 重複上傳的鎖定計數與函式鎖
   let activeRequests = 0;
   const actionLocks = { login: false, saveClient: false, postLog: false, submitMsg: false, deleteLog: false };
 
@@ -391,31 +422,11 @@
     }
   }
 
-  function withButtonLock(btn, loadingText, fn) {
-    return async function (...args) {
-      if (btn && btn.disabled) return;
-      const origHtml = btn ? btn.innerHTML : "";
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = loadingText;
-      }
-      try {
-        return await fn.apply(this, args);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
-      }
-    };
-  }
-
   document.getElementById("mode-hint").textContent = GAS_URL
     ? "✅ 已連線至雲端資料庫"
     : "🧪 目前為本機展示模式（測試通行碼：wang-101 ／ 管理密碼：ysjw2026）";
 
   async function apiPost(payload, statusText = "雲端同步中，請稍候...") {
-    // 儲存客戶設定時，自動保留客戶已勾選的進度
     if (payload.action === "saveClient" && Array.isArray(adminClients)) {
       const old = adminClients.find(c => c.code === payload.client.code);
       const done = new Set((old?.progress || []).filter(t => t.done).map(t => t.text));
@@ -494,10 +505,10 @@
     document.getElementById("welcome-name").textContent = `Hi, ${currentClient.name}`;
     document.getElementById("welcome-type").textContent = currentClient.type;
     document.getElementById("room-notice-board").textContent = `📌 ${currentClient.notice || "目前沒有新公告"}`;
-    document.getElementById("bot-card-1").style.display = currentClient.showBot1 ? "block" : "none";
-    document.getElementById("bot-card-2").style.display = currentClient.showBot2 ? "block" : "none";
-    document.getElementById("bot-card-3").style.display = currentClient.showBot3 ? "block" : "none";
-    document.getElementById("bot-card-4").style.display = currentClient.showBot4 ? "block" : "none";
+    document.getElementById("bot-card-1").style.display = currentClient.showBot1 ? "flex" : "none";
+    document.getElementById("bot-card-2").style.display = currentClient.showBot2 ? "flex" : "none";
+    document.getElementById("bot-card-3").style.display = currentClient.showBot3 ? "flex" : "none";
+    document.getElementById("bot-card-4").style.display = currentClient.showBot4 ? "flex" : "none";
   }
 
   function logout() {
@@ -828,9 +839,8 @@
   }
 </script>
 
-<!-- ===== 3D 工作室外掛 v2 ===== -->
+<!-- ===== 3D 工作室外掛 v2（已修正重複宣告 Bug） ===== -->
 <script>
-  // 卡片傾斜與鍵盤操作
   document.querySelectorAll(".bot-station").forEach(card => {
     card.tabIndex = 0; card.setAttribute("role", "button");
     card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } });
@@ -909,11 +919,7 @@ const cards = COLORS.map((_, i) => {
   return s;
 }).filter(Boolean);
 
-const login = document.getElementById("login-view");
-let R = null;
-try { R = new THREE.WebGLRenderer({ antialias: true }); } catch { R = null; }
-let S = null;
-/* ---------- 首頁：全螢幕 3D 辦公工作室（含書櫃、報表、窗戶與辦公桌 Bot） ---------- */
+/* ---------- 首頁：全螢幕 3D 辦公工作室（已移除重複的變數宣告） ---------- */
 const login = document.getElementById("login-view");
 let R = null;
 try { R = new THREE.WebGLRenderer({ antialias: true }); } catch { R = null; }
@@ -964,7 +970,7 @@ if (R) {
   mesh(new THREE.BoxGeometry(40, 2, .2), std(0xd8b78a, .8), 0, 1, -4.9, false);
   mesh(new THREE.BoxGeometry(40, .12, .28), std(0x8c6239, .7), 0, 2.05, -4.85, false);
 
-  // 窗戶（吉卜力風晴空綠地）
+  // 窗戶
   const skyTex = canvasTex(256, 192, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, "#7fb6d9"); gr.addColorStop(.7, "#cfe6ee"); gr.addColorStop(1, "#f4f2df");
@@ -994,7 +1000,7 @@ if (R) {
   });
   mesh(new THREE.PlaneGeometry(3.8, 1.2), new THREE.MeshStandardMaterial({ map: signTex, roughness: .7 }), 0, 5.2, -4.75, false);
 
-  // 牆邊報表看板（左：長條圖＋便利貼；右：折線圖＋圓餅圖）
+  // 牆邊報表看板
   const reportLeftTex = canvasTex(256, 180, (g, w, h) => {
     g.fillStyle = "#fffdf6"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#8c6239"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
@@ -1005,7 +1011,6 @@ if (R) {
       g.fillStyle = cols[i];
       g.fillRect(26 + i * 32, 150 - bh, 20, bh);
     });
-    // 小便利貼
     g.fillStyle = "#ffe885"; g.fillRect(195, 45, 40, 34);
     g.fillStyle = "#f7c6c0"; g.fillRect(195, 90, 40, 34);
   });
@@ -1013,24 +1018,22 @@ if (R) {
     g.fillStyle = "#f5faf6"; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#5b8c6e"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
     g.fillStyle = "#2f5b3e"; g.font = "700 18px sans-serif"; g.fillText("學習成長趨勢", 20, 32);
-    // 折線圖
     g.strokeStyle = "#3b7a57"; g.lineWidth = 4; g.beginPath();
     [[24, 140], [62, 120], [100, 128], [138, 86], [176, 62]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
     g.stroke();
-    // 圓餅圖
     g.fillStyle = "#4e7ea8"; g.beginPath(); g.moveTo(212, 110); g.arc(212, 110, 28, 0, 4.2); g.fill();
     g.fillStyle = "#d98d3b"; g.beginPath(); g.moveTo(212, 110); g.arc(212, 110, 28, 4.2, Math.PI * 2); g.fill();
   });
   mesh(new THREE.PlaneGeometry(2.1, 1.45), new THREE.MeshStandardMaterial({ map: reportLeftTex, roughness: .8 }), -2.1, 3.25, -4.74, false);
   mesh(new THREE.PlaneGeometry(2.1, 1.45), new THREE.MeshStandardMaterial({ map: reportRightTex, roughness: .8 }), 2.1, 3.25, -4.74, false);
 
-  // 牆邊木頭書櫃（左右各一座，放滿彩色書本與檔案盒）
+  // 牆邊木頭書櫃
   function makeBookshelf(x, z) {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const wood = std(0x8a5d3b, .7), back = std(0x6e492e, .85);
-    mesh(new THREE.BoxGeometry(2.2, 3.8, .12), back, 0, 1.9, -.28, true, g); // 背板
-    [-1.05, 1.05].forEach(sx => mesh(new THREE.BoxGeometry(.12, 3.8, .65), wood, sx, 1.9, 0, true, g)); // 側板
-    [0.2, 1.1, 2.0, 2.9, 3.75].forEach(sy => mesh(new THREE.BoxGeometry(2.1, .1, .65), wood, 0, sy, 0, true, g)); // 層板
+    mesh(new THREE.BoxGeometry(2.2, 3.8, .12), back, 0, 1.9, -.28, true, g);
+    [-1.05, 1.05].forEach(sx => mesh(new THREE.BoxGeometry(.12, 3.8, .65), wood, sx, 1.9, 0, true, g));
+    [0.2, 1.1, 2.0, 2.9, 3.75].forEach(sy => mesh(new THREE.BoxGeometry(2.1, .1, .65), wood, 0, sy, 0, true, g));
     const bookColors = [0xc96255, 0x4e7ea8, 0x5b8c6e, 0xd98d3b, 0x8b6f9b, 0xeadfce];
     [0.25, 1.15, 2.05, 2.95].forEach((shelfY, row) => {
       let cx = -.82;
@@ -1081,26 +1084,21 @@ if (R) {
     scene.add(station);
 
     const deskTop = std(0xc89b6e, .55), deskLeg = std(0x5e422e, .7), chairMat = std(0x3b2a1e, .7);
-    // 桌子
     mesh(rbox(2.15, .1, 1.05, .02), deskTop, 0, .92, .45, true, station);
     [[-.92, .08], [.92, .08], [-.92, .82], [.92, .82]].forEach(([lx, lz]) => {
       mesh(new THREE.BoxGeometry(.09, .9, .09), deskLeg, lx, .45, lz, true, station);
     });
-    // 筆電（朝向 Bot，螢幕發微光）
     mesh(new THREE.BoxGeometry(.65, .03, .42), std(0x3a3f47, .4), 0, .985, .36, true, station);
     const screen = mesh(new THREE.BoxGeometry(.65, .42, .03), std(0x2b313a, .4), 0, 1.18, .55, true, station);
     screen.rotation.x = -.15;
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(.58, .35), new THREE.MeshBasicMaterial({ color: COLORS[i] }));
     glow.position.set(0, 1.18, .53); glow.rotation.y = Math.PI; glow.rotation.x = .15; station.add(glow);
-    // 咖啡杯與筆記本
     mesh(new THREE.CylinderGeometry(.07, .06, .14, 16), std(0xfffdf6, .4), .72, 1.04, .32, true, station);
     mesh(new THREE.BoxGeometry(.42, .03, .32), std(0xfff3c4, .8), -.68, .985, .38, true, station);
-    // 辦公椅
     mesh(rbox(.82, .12, .72, .03), chairMat, 0, .5, -.38, true, station);
     mesh(rbox(.82, .72, .1, .03), chairMat, 0, .9, -.72, true, station);
     mesh(new THREE.CylinderGeometry(.06, .06, .46, 12), std(0x222222), 0, .25, -.38, true, station);
 
-    // 坐在椅子上的 Bot
     const b = makeBot(i);
     b.bot.scale.setScalar(1.08);
     b.bot.position.set(0, .38, -.35);
@@ -1147,10 +1145,10 @@ function frame(time) {
     const back = w / h < .9 ? 17 : 12.5;
     S.cam.position.set(ptr.x * .8, 3.1 - ptr.y * .25, back);
     S.cam.lookAt(0, 2.2, 0);
-  S.sceneBots.forEach((b, i) => {
+    S.sceneBots.forEach((b, i) => {
       if (t > b.nextWave) { b.waveUntil = t + 2.2; b.nextWave = t + 5 + Math.random() * 5; }
       animateBot(b, t, i, t < b.waveUntil, true);
-      b.bot.position.y = .38 + Math.sin(t * 2 + i) * .02; // 穩穩坐在辦公椅上
+      b.bot.position.y = .38 + Math.sin(t * 2 + i) * .02;
       const look = b.base + ptr.x * .45;
       b.bot.rotation.y += (look - b.bot.rotation.y) * .08;
     });
