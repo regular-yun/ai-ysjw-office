@@ -141,10 +141,10 @@
 <div id="login-view">
   <img src="rug.jpg" alt="AI 應手建圍辦公室 主視覺" class="hero-visual" onerror="this.style.display='none'" />
   <h2>歡迎來到應手建圍工作室</h2>
-  <p style="font-size:0.9rem;color:#6e5a49;">請輸入您的專屬通行碼，進入您的手繪互動小房間</p>
+  <p style="font-size:0.92rem;color:#5d4a3a;line-height:1.6;">請輸入您的專屬通行碼，推開木門進入吉卜力風互動小房間</p>
   <input type="text" id="client-code-input" placeholder="例如：wang-101" />
   <button class="btn btn-primary" style="width:100%;" onclick="loginClient()">推門進入工作室 ✨</button>
-  <p id="mode-hint" style="font-size:0.8rem;color:#8c6239;margin-top:14px;"></p>
+  <p id="mode-hint" style="font-size:0.8rem;color:#7c5838;margin-top:14px;"></p>
 </div>
 
 <!-- 2. 客戶手繪虛擬工作室 -->
@@ -662,55 +662,170 @@
 </script>
 <!-- ===== 3D 美化外掛：整段貼在原本 </script> 的正下方 ===== -->
   <style>
-    :root { --bg-cream:#f5efe6; --wood-light:#eadfce; --wood-mid:#c9a77c; --wood-dark:#6f4e37; --ink:#3b2a1e; --card:#fcf8f2; --line:#dfd3c3; }
-    body { background-image:linear-gradient(180deg,#faf6ef,#efe5d6); }
-    header { background:rgba(252,248,242,.92); border-bottom:1px solid var(--line); box-shadow:0 6px 20px rgba(74,53,37,.08); }
-    .btn { border:1px solid var(--wood-mid); box-shadow:0 3px 0 var(--wood-mid); }
-    .btn-primary { background:#a9622a; border-color:#8a4f20; box-shadow:0 3px 0 #7a461c; }
-    .btn-green { background:#3b7a57; border-color:#2e6145; box-shadow:0 3px 0 #2e6145; }
-    input,textarea,select { border:1px solid var(--wood-mid); }
-    :focus-visible { outline:3px solid #c87d32; outline-offset:3px; }
-    #login-view,.modal,.panel,.welcome-banner { border:1px solid var(--line); box-shadow:0 16px 40px rgba(74,53,37,.14); }
+    :root {
+      --bg-sky: #9ec8dc;
+      --bg-cloud: #f7f4e9;
+      --meadow-light: #a9c77f;
+      --meadow-dark: #5f8c58;
+      --wood-light: #efe3cf;
+      --wood-mid: #c8a274;
+      --wood-dark: #5e422e;
+      --ink: #3a2b20;
+      --card: rgba(253, 249, 240, 0.88);
+      --line: rgba(138, 102, 70, 0.35);
+    }
 
-    .room-canvas {
-      border:10px solid var(--wood-dark); box-shadow:0 24px 48px rgba(74,53,37,.25), inset 0 0 40px rgba(111,78,55,.18);
-      background:linear-gradient(#ede2d2 0 46%, #6f4e37 46% 47.5%, #a57a55 47.5% 58%, #d4a373 58%);
-      perspective:1100px; isolation:isolate;
+    /* 吉卜力手繪水彩天空與草地背景 */
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse 140px 55px at 18% 16%, rgba(255,253,245,0.9) 0%, transparent 72%),
+        radial-gradient(ellipse 180px 65px at 78% 14%, rgba(255,253,245,0.85) 0%, transparent 75%),
+        radial-gradient(ellipse 120px 45px at 52% 24%, rgba(255,253,245,0.7) 0%, transparent 70%),
+        radial-gradient(circle at 86% 10%, rgba(255, 244, 198, 0.75) 0%, transparent 28%),
+        linear-gradient(180deg,
+          #7fb6d4 0%,
+          #a9d2e2 28%,
+          #e8f1e6 50%,
+          #b8d193 64%,
+          #7ea66b 82%,
+          #587f52 100%
+        );
+      background-attachment: fixed;
+      color: var(--ink);
     }
-    .room-canvas::after { /* 木地板透視 */
-      content:""; position:absolute; left:-30%; right:-30%; bottom:0; height:42%; z-index:0; pointer-events:none;
-      background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(74,53,37,.28) 58px 60px);
-      transform-origin:bottom; transform:perspective(420px) rotateX(48deg);
-    }
-    .room-decor-wall { background:#3f5c4a; border-color:#8a6446; }
 
-    .bot-station {
-      --rx:0deg; --ry:0deg; --mx:50%; --my:0%;
-      transform-style:preserve-3d; border:1px solid var(--line); margin-top:100px;
-      background:radial-gradient(circle at var(--mx) var(--my),#fff,#f6eee1 70%);
-      transform:rotateX(var(--rx)) rotateY(var(--ry));
-      box-shadow:0 8px 0 #c9a77c, 0 22px 30px rgba(74,53,37,.28); transition:transform .15s, box-shadow .2s;
+    /* 背景柔和光點與手繪遠山層次 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(ellipse 65% 28% at 15% 102%, #4a7248 0%, transparent 70%),
+        radial-gradient(ellipse 75% 32% at 82% 105%, #3f633e 0%, transparent 72%),
+        radial-gradient(circle at 12% 35%, rgba(255,252,235,0.22) 0 180px, transparent 181px);
     }
-    .bot-station:hover, .bot-station:focus-visible { transform:rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px); box-shadow:0 8px 0 #c87d32, 0 34px 36px rgba(74,53,37,.3); }
-    .bot-bubble { transform:translateX(-50%) translateZ(45px); background:rgba(45,34,24,.92); }
-    .bot-avatar { width:100%; height:170px; transform:translateZ(35px); }
-    .bot-avatar canvas { width:100%!important; height:100%!important; display:block; }
-    .bot-title,.bot-desc { transform:translateZ(20px); }
-    /* 優化：讓內部 3D 圖層不攔截點擊，確保整張卡片好點不閃爍 */
-    .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
-    .link-card { border:1px solid var(--line); box-shadow:0 3px 0 var(--line); gap:10px; }
-    /* 首頁主視覺圖片 */
+
+    header {
+      background: rgba(253, 249, 240, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--line);
+      box-shadow: 0 8px 24px rgba(58, 43, 32, 0.1);
+    }
+
+    .brand { color: var(--wood-dark); letter-spacing: 0.03em; }
+
+    .btn {
+      border: 1.5px solid var(--wood-mid);
+      box-shadow: 0 3px 0 rgba(94, 66, 46, 0.25);
+      border-radius: 14px;
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.04); }
+    .btn-primary {
+      background: linear-gradient(180deg, #cf8342 0%, #a9622a 100%);
+      border-color: #7d471d;
+      box-shadow: 0 3px 0 #703e18;
+    }
+    .btn-green {
+      background: linear-gradient(180deg, #5d966d 0%, #3d7550 100%);
+      border-color: #2f5b3e;
+      box-shadow: 0 3px 0 #264a32;
+    }
+
+    input, textarea, select {
+      border: 1.5px solid var(--wood-mid);
+      background: rgba(255, 253, 248, 0.94);
+      border-radius: 14px;
+    }
+    :focus-visible { outline: 3px solid #d48c3e; outline-offset: 2px; }
+
+    /* 奶油毛玻璃卡片 */
+    #login-view, .modal, .panel, .welcome-banner {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 253, 248, 0.9);
+      box-shadow:
+        0 20px 44px rgba(45, 62, 42, 0.22),
+        0 4px 10px rgba(94, 66, 46, 0.12);
+    }
+
+    /* 登入框寬度加寬，讓 rug.jpg 主視覺更好看 */
+    #login-view {
+      max-width: 520px;
+      padding: 28px;
+      margin: 44px auto;
+    }
+
+    /* 首頁主視覺照片 rug.jpg 樣式（溫馨手繪拍立得風） */
     .hero-visual {
       width: 100%;
-      max-height: 220px;
+      max-height: 270px;
       object-fit: cover;
-      border-radius: 16px;
-      border: 1.5px solid var(--wood-mid);
-      box-shadow: 0 8px 20px rgba(74, 53, 37, .12);
+      border-radius: 18px;
+      border: 5px solid #fffdf9;
+      box-shadow: 0 10px 26px rgba(58, 43, 32, 0.22);
       margin-bottom: 18px;
       display: block;
+      transition: transform 0.25s ease;
     }
-    @media (prefers-reduced-motion:reduce) { .bot-station { transition:none; transform:none!important; } }
+    .hero-visual:hover {
+      transform: scale(1.015);
+    }
+
+    /* 森林木屋工作室場景 */
+    .room-canvas {
+      border: 10px solid var(--wood-dark);
+      box-shadow:
+        0 26px 50px rgba(45, 62, 42, 0.28),
+        inset 0 0 46px rgba(94, 66, 46, 0.22);
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 248, 220, 0.45) 0%, transparent 55%),
+        linear-gradient(#f0e7d6 0 46%, #6f4e37 46% 47.5%, #9c724d 47.5% 58%, #cfa070 58%);
+      perspective: 1100px;
+      isolation: isolate;
+    }
+    .room-canvas::after {
+      content: "";
+      position: absolute; left: -30%; right: -30%; bottom: 0; height: 42%; z-index: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, transparent 0 58px, rgba(74, 53, 37, 0.26) 58px 60px);
+      transform-origin: bottom; transform: perspective(420px) rotateX(48deg);
+    }
+    .room-decor-wall {
+      background: linear-gradient(180deg, #436650 0%, #34523f 100%);
+      border-color: #825b3d;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 3D 互動 Bot 卡片 */
+    .bot-station {
+      --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%;
+      transform-style: preserve-3d;
+      border: 1.5px solid rgba(255, 253, 248, 0.9);
+      margin-top: 100px;
+      background: radial-gradient(circle at var(--mx) var(--my), #ffffff, #f5ecdc 72%);
+      transform: rotateX(var(--rx)) rotateY(var(--ry));
+      box-shadow: 0 8px 0 #c9a77c, 0 22px 30px rgba(74, 53, 37, 0.25);
+      transition: transform .15s, box-shadow .2s;
+    }
+    .bot-station:hover, .bot-station:focus-visible {
+      transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px);
+      box-shadow: 0 8px 0 #c87d32, 0 34px 36px rgba(74, 53, 37, 0.3);
+    }
+    .bot-bubble { transform: translateX(-50%) translateZ(45px); background: rgba(58, 43, 32, 0.92); }
+    .bot-avatar { width: 100%; height: 170px; transform: translateZ(35px); }
+    .bot-avatar canvas { width: 100% !important; height: 100% !important; display: block; }
+    .bot-title, .bot-desc { transform: translateZ(20px); }
+    .bot-avatar, .bot-bubble, .bot-title, .bot-desc { pointer-events: none; }
+    .link-card { border: 1.5px solid var(--line); box-shadow: 0 3px 0 var(--line); gap: 10px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bot-station, .hero-visual { transition: none; transform: none !important; }
+    }
   </style>
 
   <script>
